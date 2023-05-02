@@ -1,10 +1,7 @@
-from flask import Flask, request, jsonify, make_response
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
-from werkzeug.security import generate_password_hash, check_password_hash
-import datetime, requests
+from flask import Flask
+from flask_jwt_extended import JWTManager
 
 import config
-import sql
 import user
 
 app = Flask(__name__)
