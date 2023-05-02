@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify, make_response
-from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
+from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity
 from werkzeug.security import generate_password_hash, check_password_hash
 import datetime, requests
 
@@ -7,12 +7,20 @@ import sql
 
 blue_user = Blueprint("user", __name__, url_prefix="/user")
 
-@blue_user.route("/kakao_oauth", methods=['GET'])
+access_expired_time = datetime.timedelta(seconds=60)
+refresh_expired_time = datetime.timedelta(seconds=10)
+
+def issuance_jwt(user_id): # jwt 발급 함수
+    access_token = create_access_token(identity=user_id, expires_delta=access_expired_time)
+    refresh_token = create_refresh_token(identity=user_id, expires_delta=refresh_expired_time)
+    return access_token, refresh_token
+
+@blue_user.route("/kakao_oauth", methods=['POST'])
 def kakao_oauth():
     access_token = request.headers.get('Authorization')
     print(access_token)
     kakao_info_api = 'https://kapi.kakao.com/v2/user/me'
-    response = requests.get(kakao_info_api, headers={'Authorization': f'Bearer {access_token}'}, timeout=5)
+    response = requests.post(kakao_info_api, headers={'Authorization': f'Bearer {access_token}'}, timeout=5)
 
     if not response.status_code == 200:
         return jsonify({'message' : 'INVALID_RESPONSE' }, status = 400)
@@ -21,8 +29,12 @@ def kakao_oauth():
     user_information = response.json() #reponse를 json형태로 변환
     kakao_id = user_information['id']
     print(f"kakao_id = {kakao_id}")
-
-    return make_response(jsonify(kakao_id=kakao_id),200)
+    
+    ''' 확인되면 토큰 발급 전에 유저 테이블에 회원 저장 필요 '''
+    
+    access_token, refresh_token = issuance_jwt(kakao_id)
+    
+    return make_response(jsonify(access_token=access_token, refresh_token=refresh_token),200)
 
 @blue_user.route("/register", methods=['POST'])
 def register():
@@ -43,15 +55,23 @@ def login():
 
     result = sql.login(email)[0]
     if result and check_password_hash(result[1], passwd):
-        access_token = create_access_token(identity=result[0], expires_delta=datetime.timedelta(days=1))
-        return jsonify(access_token=access_token)
+        access_token, refresh_token = issuance_jwt(result[0])
+        return jsonify(access_token=access_token, refresh_token=refresh_token)
     else:
         return make_response(jsonify(message='Invalid email or password'), 401)
 
-@blue_user.route('/jwt_test', methods=['GET'])
-@jwt_required
+
+@blue_user.route('/verify', methods=['POST'])
+@jwt_required()
 def jwt_test():
     current_user_id = get_jwt_identity()
     print(current_user_id)
 
-    return f"hello! id={current_user_id}"
+    return make_response(jsonify(userid=current_user_id), 200)
+
+@blue_user.route('/refresh', methods=['POST'])
+@jwt_required(refresh=True)
+def refresh(): 
+    current_user = get_jwt_identity()   
+    access_token = create_access_token(identity=current_user, expires_delta=access_expired_time)
+    return jsonify(access_token=access_token)
