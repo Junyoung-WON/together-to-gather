@@ -1,5 +1,6 @@
 import pymysql
-import config
+
+from module import config
 
 def db_connector():
     db_config = config.db
