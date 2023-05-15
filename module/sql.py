@@ -26,3 +26,23 @@ def login(email):
     result = cursor.fetchall()
 
     return result
+
+def input_dog(dogNm,sexNm,kindNm,neuterYn,dogRegNo):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = """
+        insert into doginfo(dogNm,sexNm,kindNm,neuterYn,dogRegNo)
+        values (%s, %s, %s,%s,%s)
+        """
+        cursor.execute(query,(dogNm,sexNm,kindNm,neuterYn,dogRegNo))
+        db.commit()
+        db.close()
+
+def regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "insert into doginfo(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)values (%s, %s, %s,%s,%s,%s,%s)"
+        #print(query)
+        cursor.execute(query,(dogRegNo,dogNm,sexNm,kindNm,size,age,personality))
+        db.commit()
+        db.close()
