@@ -96,7 +96,13 @@ def dogreg():
         return {'check' : 'success'}
     except:
         return {'check':'Error'}
-
+        
+@jwt.expired_token_loader
+def expired_token_callback(jwt_header, jwt_payload):
+    if jwt_payload['type'] == 'refresh': # 리프레시 토큰 만료일 경우 재로그인 필요
+        return make_response(jsonify(msg='The refresh token has expired. Please log in again.'), 401)
+    else: # 액세스 토큰 만료일 경우 refresh 토큰 값을 헤더에 넣고 /user/refresh로 요청
+        return make_response(jsonify(msg='The access token has expired. Please request a new one.'), 401)
 
 def register_blueprints():
     app.register_blueprint(user.blue_user)
