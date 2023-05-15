@@ -46,3 +46,41 @@ def regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality):
         cursor.execute(query,(dogRegNo,dogNm,sexNm,kindNm,size,age,personality))
         db.commit()
         db.close()
+
+def cert_add(tokenKey,dogRegNo,cert,timeStamp):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "insert into certification(tokenKey,dogRegNo,cert,timeStamp)values (%s, %s, %s,%s)"
+        #print(query)
+        cursor.execute(query,(tokenKey,dogRegNo,cert,timeStamp))
+        db.commit()
+        db.close()
+
+def cert_check(tokenKey,dogRegNo):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select * from certification where tokenKey=%s,dogRegNo=%s;"
+        #print(query)
+        cursor.execute(query,(tokenKey,dogRegNo))
+        try:
+            result = cursor.fetchall()
+            print(result)
+            print(type(result))
+            for data in result:
+                print(data)
+            #if(result == None):
+            #    return False
+        except:
+            return False
+        db.commit()
+        db.close()
+        return True
+
+def cert_refresh(timeStamp):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "delete from certification where timeStamp < %s"
+        #print(query)
+        cursor.execute(query,(timeStamp))
+        db.commit()
+        db.close()

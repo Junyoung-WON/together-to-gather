@@ -29,6 +29,8 @@ def dogcheck():
     param = request.get_json()
     url = "http://apis.data.go.kr/1543061/animalInfoSrvc/animalInfo?dog_reg_no="+ param['dog_reg_no'] +"&owner_nm="+ param['owner_nm'] +"&_type=json&serviceKey=xhquaZ6vsEzaGfO2%2Bg2mHZ%2BS1Rsitt%2FSsm3dNQCdnndfgGnNN%2B9wAbbF1ZirNZ9Bc2evAl7cwVYGDIFbOHOZfA%3D%3D"
     try:
+        timeStamp = int(time.time())-5000
+        cert_refresh(timeStamp)
         response = requests.get(url,timeout = 5)
         contents = response.text
         json_ob = json.loads(contents)
@@ -68,6 +70,10 @@ def dogcheck():
         else:
             res['size']='unknown'
         #res['neuterYn']=neuterYn
+        tokenKey = request.headers.get('Authorization')
+        timeStamp = int(time.time())
+        cert_add(tokenKey,dogRegNo,True,timeStamp)
+
         return res
     except:
         return {'check':'Error'}
@@ -77,6 +83,8 @@ def dogreg():
     param = request.get_json()
     #dogRegNo,dogNm,sexNm,kindNm,size,age,personality
     try:
+        timeStamp = int(time.time())-5000
+        cert_refresh(timeStamp)
         dogRegNo = param['dogRegNo']
         print(dogRegNo)
         dogNm = param['dogNm']
@@ -91,12 +99,14 @@ def dogreg():
         print(age)
         personality = param['personality']
         print(personality)
+        if(cert_check(tokenKey,dogRegNo)==False):
+            return {'check':'not certification'}
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality) #에러남
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
     except:
         return {'check':'Error'}
-        
+
 @jwt.expired_token_loader
 def expired_token_callback(jwt_header, jwt_payload):
     if jwt_payload['type'] == 'refresh': # 리프레시 토큰 만료일 경우 재로그인 필요

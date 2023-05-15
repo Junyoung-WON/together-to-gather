@@ -1,9 +1,9 @@
 db = {
     'user':'jjaegii',
     'passwd':'chlwogur99!',
-    'host':'localhost',
+    'host':'211.57.200.6',
     'port':3306,
-    'database':'dog_walk_app'
+    'database':'together'
 }
 
-jwt_key = 'your-secret-key'
+jwt_key = 'your-secret-key' # 서버 초기화할 때마다 random key 값 생성으로 바꿔도 될 듯
