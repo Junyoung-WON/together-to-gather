@@ -4,23 +4,14 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import datetime, requests
 
 from module import sql
-from app import jwt
 
 blue_user = Blueprint("user", __name__, url_prefix="/user")
 
 '''
 # jwt 관련
 '''
-access_expired_time = datetime.timedelta(seconds=10) # 테스트용으로 짧게 설정
-refresh_expired_time = datetime.timedelta(seconds=20) # 테스트용으로 짧게 설정
-
-# 만료 체크
-@jwt.expired_token_loader
-def expired_token_callback(jwt_header, jwt_payload):
-    if jwt_payload['type'] == 'refresh': # 리프레시 토큰 만료일 경우 재로그인 필요
-        return make_response(jsonify(message='The refresh token has expired. Please log in again.', token='refresh'), 401)
-    else: # 액세스 토큰 만료일 경우 refresh 토큰 값을 헤더에 넣고 /user/refresh로 요청
-        return make_response(jsonify(message='The access token has expired. Please request a new one.', token='access'), 401)
+access_expired_time = datetime.timedelta(seconds=1) # 테스트용으로 짧게 설정
+refresh_expired_time = datetime.timedelta(minutes=2) # 테스트용으로 짧게 설정
 
 def issuance_jwt(user_id): # jwt 발급 함수
     access_token = create_access_token(identity=user_id, expires_delta=access_expired_time)
