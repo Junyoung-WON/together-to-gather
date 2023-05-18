@@ -102,7 +102,7 @@ def dogreg():
         tokenKey = request.headers.get('Authorization')
         if(sql.cert_check(tokenKey,dogRegNo)==False):
             return {'check':'not certification'}
-        sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality) #에러남
+        sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
     except:
