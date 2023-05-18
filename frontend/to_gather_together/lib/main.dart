@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
+import 'package:naver_map_plugin/naver_map_plugin.dart';
 import 'package:to_gather_together/pages/dog_info_page.dart';
 import 'package:to_gather_together/pages/splsh_screen.dart';
 
@@ -7,7 +8,7 @@ void main() {
   KakaoSdk.init(
     nativeAppKey: '46e40015e8e72eda888968a754148647',
   );
-  runApp(const MyApp());
+  runApp(NaverMap());
 }
 
 class MyApp extends StatelessWidget {

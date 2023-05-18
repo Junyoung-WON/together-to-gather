@@ -4,7 +4,9 @@
         android:label="투개더"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-
+        <meta-data
+            android:name="com.naver.maps.map.CLIENT_ID"
+            android:value="9vu3oikkj1" />
         <meta-data
            android:name="com.naver.sdk.clientId"
            android:value="@string/client_id" />
@@ -54,4 +56,5 @@
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 </manifest>
