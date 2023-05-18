@@ -30,7 +30,7 @@ def dogcheck():
     url = "http://apis.data.go.kr/1543061/animalInfoSrvc/animalInfo?dog_reg_no="+ param['dog_reg_no'] +"&owner_nm="+ param['owner_nm'] +"&_type=json&serviceKey=xhquaZ6vsEzaGfO2%2Bg2mHZ%2BS1Rsitt%2FSsm3dNQCdnndfgGnNN%2B9wAbbF1ZirNZ9Bc2evAl7cwVYGDIFbOHOZfA%3D%3D"
     try:
         timeStamp = int(time.time())-5000
-        cert_refresh(timeStamp)
+        sql.cert_refresh(timeStamp)
         response = requests.get(url,timeout = 5)
         contents = response.text
         json_ob = json.loads(contents)
@@ -72,7 +72,7 @@ def dogcheck():
         #res['neuterYn']=neuterYn
         tokenKey = request.headers.get('Authorization')
         timeStamp = int(time.time())
-        cert_add(tokenKey,dogRegNo,True,timeStamp)
+        sql.cert_add(tokenKey,dogRegNo,True,timeStamp)
 
         return res
     except:
@@ -84,7 +84,7 @@ def dogreg():
     #dogRegNo,dogNm,sexNm,kindNm,size,age,personality
     try:
         timeStamp = int(time.time())-5000
-        cert_refresh(timeStamp)
+        sql.cert_refresh(timeStamp)
         dogRegNo = param['dogRegNo']
         print(dogRegNo)
         dogNm = param['dogNm']
@@ -99,7 +99,8 @@ def dogreg():
         print(age)
         personality = param['personality']
         print(personality)
-        if(cert_check(tokenKey,dogRegNo)==False):
+        tokenKey = request.headers.get('Authorization')
+        if(sql.cert_check(tokenKey,dogRegNo)==False):
             return {'check':'not certification'}
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality) #에러남
         # 존재유무 체크 (인증때 하는것이 나을지도)
