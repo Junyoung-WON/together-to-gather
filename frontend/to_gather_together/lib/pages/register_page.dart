@@ -24,6 +24,8 @@ class _RegisterPageState extends State<RegisterPage> {
               children: [
                 Text('강아지 사진 업로드'),
                 CustomTextFormField(label: 'label'),
+                // 생각해보니 드롭다운은 하나의 옵션만 선택이 가능하니 부적합할 것 같다.
+                // 여러 개의 성격 태그를 중복 선택할 수 있어야 하니 다른 위젯을 사용하자.
                 Text('강아지 성격(드롭박스 형태)'),
                 DropdownButton<String>(
                   value: dropdownValue,   // DropdownButton에 기본적으로 설정된 값  
