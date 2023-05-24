@@ -9,7 +9,7 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  List<String> dropdownList = ['안지랄맞음', '좀지랄맞음', '개지랄맞음'];
+  List<String> _personalityTagList = ['안지랄맞음', '좀지랄맞음', '개지랄맞음'];
   String dropdownValue = '안지랄맞음';
 
   @override
@@ -36,7 +36,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     });
                   },
                   // DropdownButton을 클릭하면 나오는 여러 옵션들
-                  items: dropdownList
+                  items: _personalityTagList
                       .map<DropdownMenuItem<String>>((String value) {
                     return DropdownMenuItem<String>(
                       value: value,
