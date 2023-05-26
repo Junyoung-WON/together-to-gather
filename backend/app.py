@@ -117,11 +117,14 @@ def profileSet():
     try:
         f = request.files['file']
         user_id = param['authType'] +'_'+ get_jwt_identity()
-        path = './file/profile/'+user_id
+        path = './file/profile/'+user_id+'.png'
         f.save(path)
 
         ''' object detection 으로 강아지 얼굴인지 판별해서 T/F 넘기기 = dog_check '''
-
+        #임시
+        dog_check = True
+        #
+        
         if dog_check:
             upload_profile(get_jwt_identity(),param['authType'],path)
             return {'check' : 'success'}
