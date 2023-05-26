@@ -66,7 +66,7 @@ Future<dynamic> getAnimalInfoReq(
   // print(uri);
 
   var response = await dio.get(
-    '1543061/animalInfoSrvc/animalInfo',
+    '/1543061/animalInfoSrvc/animalInfo',
     queryParameters: {
       // 서비스키
       'serviceKey': serviceKey,
