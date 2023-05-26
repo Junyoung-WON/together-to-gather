@@ -75,6 +75,8 @@ def dogcheck():
         #res['neuterYn']=neuterYn
         tokenKey = request.headers.get('Authorization')
         timeStamp = int(time.time())
+        if(sql.cert_check(tokenKey,dogRegNo)==True):
+            return {'check':'certificated'}
         sql.cert_add(tokenKey,dogRegNo,True,timeStamp)
 
         return res
@@ -106,6 +108,13 @@ def dogreg():
         if(sql.cert_check(tokenKey,dogRegNo)==False):
             return {'check':'not certification'}
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
+        id = get_jwt_identity()
+        #
+        nickname = dogNm + '0001'
+        # 
+        authType = param['authType']
+        profileImage = ''
+        sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
     except:
