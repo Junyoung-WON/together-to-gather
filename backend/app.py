@@ -10,6 +10,7 @@ import time
 import requests
 import pprint
 import json
+import os
 
 app = Flask(__name__)
 app.config['JWT_SECRET_KEY'] = config.jwt_key
@@ -23,10 +24,7 @@ middle = {'시바이누','시바','시바견','미니어쳐 슈나우져','미�
 big = {'말라뮤트','도베르만','롯트와일러','러프콜리','샤모예드','사모예드','셰퍼트','셰퍼드','허스키','골든리트리버',
        '시베리안 허스키','마리노이즈','차우차우','달마시안','진돗개','삽살개','스탠다드 푸들','라이카',
        '샤페이','풍산개','세인트 버나드'}
-
-@app.route('/login', methods=['POST'])
-def login():
-    pass
+    
 
 @app.route('/dogcheck',methods=['POST']) # {"dog_reg_no":"410100008231638","owner_nm":"임소현"}
 def dogcheck():
@@ -111,6 +109,30 @@ def dogreg():
         return {'check' : 'success'}
     except:
         return {'check':'Error'}
+
+@app.route('/profileSet',methods=['POST']) # 로그인 타입(authType) 전달해야 함 ex) kakao,naver
+def profileSet():
+    param = request.get_json()
+    try:
+        f = request.files['file']
+        user_id = param['authType'] +'_'+ get_jwt_identity()
+        path = './file/profile/'+user_id
+        f.save(path)
+
+        ''' object detection 으로 강아지 얼굴인지 판별해서 T/F 넘기기 = dog_check '''
+
+        if dog_check:
+            upload_profile(get_jwt_identity(),param['authType'],path)
+            return {'check' : 'success'}
+        else:
+            if os.path.isfile(path):
+                os.remove(path)
+            return {'check' : 'fail'}
+
+    except:
+        return {'check':'Error'}
+    
+
 
 @jwt.expired_token_loader
 def expired_token_callback(jwt_header, jwt_payload):

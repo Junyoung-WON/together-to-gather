@@ -102,3 +102,13 @@ def check_user(id,authType):
         db.commit()
         db.close()
         return False
+
+def upload_profile(id,authType,profileImage):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "update user set profileImage = %s where id = %s and authType = %s;"
+        #print(query)
+        cursor.execute(query,(profileImage,id,authType))
+        db.commit()
+        db.close()
+
