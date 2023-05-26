@@ -41,14 +41,25 @@ def register():
 
     map = folium.Map(location=center, zoom_start=zoom_range)
 
-    t = Thread(target=html_to_png, args=(map,))
+    t = Thread(target=save, args=(map,))
     t.start()
 
     return "success"
 
-import random
-def html_to_png(map):
+def save(map): # 지도 png 저장 및 키워드 추출
+    # 지도 png 저장
     img_data = map._to_png(0)
     img = Image.open(io.BytesIO(img_data))
-    # img.save(f'test{random.randint(0, 10)}.png')
-    img.save(f'test_zoom_18.png')
+    path = os.path.join(os.getcwd(), "file/walkingTrails")
+    count = len(os.listdir(path)) + 1
+    img.save(f'{path}/{count}.png')
+    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"))
+
+    # 키워드 추출
+    keywords = {(255,255,255):"도로", (249,178,156):"큰도로", (252, 214, 164):"큰도로", (247, 250, 191):"큰도로", (173, 209, 158):"숲",
+                (200, 250, 204):"공원", (170, 224, 203):"운동장", (224, 223, 223):"주거지역", (170, 211, 223):"물", (217, 208, 201):"건물", (255, 255, 229):"학교"}
+    
+    '''
+    1. scikit-learn으로 학습시킨 데이터로 키워드 자동 추출 시키기
+    2. 키워드 업데이트하는 sql 구문 만들기
+    ''' 

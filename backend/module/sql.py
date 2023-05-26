@@ -112,3 +112,10 @@ def upload_profile(id,authType,profileImage):
         db.commit()
         db.close()
 
+def upload_walkingTrail(path):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "INSERT INTO walkingTrailsInfo (id, keywords) VALUES (%s, %s)"
+        cursor.execute(query,(path, ""))
+        db.commit()
+        db.close()
