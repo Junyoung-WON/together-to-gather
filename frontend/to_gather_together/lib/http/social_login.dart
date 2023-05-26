@@ -24,7 +24,9 @@ Future<dynamic> signInWithKakao() async {
     print('token : $token');
 
     var options = BaseOptions(
-      headers: {HttpHeaders.authorizationHeader: token.accessToken},
+      headers: {
+        HttpHeaders.authorizationHeader: token.accessToken,
+        },
     );
     var dio = Dio(options);
     const String kakaoOauthUrl = 'http://211.57.200.6:5000/user/kakao_oauth';
@@ -58,7 +60,9 @@ Future<dynamic> signInWithNaver() async {
       print('name = ${result.account.name}');
 
       var options = BaseOptions(
-        headers: {HttpHeaders.authorizationHeader: token.accessToken},
+        headers: {
+          HttpHeaders.authorizationHeader: token.accessToken,
+          },
       );
       var dio = Dio(options);
       const String naverOauthUrl = 'http://211.57.200.6:5000/user/naver_oauth';
