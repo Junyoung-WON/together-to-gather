@@ -4,6 +4,7 @@ from flask_jwt_extended import JWTManager
 from module import config
 from module import user
 from module import sql
+from module import walkingTrail
 
 import pymysql
 import time
@@ -117,7 +118,7 @@ def expired_token_callback(jwt_header, jwt_payload):
 
 def register_blueprints():
     app.register_blueprint(user.blue_user)
-
+    app.register_blueprint(walkingTrail.blue_walkingTrail)
 
 
 if __name__ == "__main__":
