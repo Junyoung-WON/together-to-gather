@@ -73,7 +73,6 @@ Future<dynamic> getAnimalInfoReq(
     // dio 라이브러리는 http와 다르게 json.decode를 해줄 필요가 없음
     var data = response.data;
     print('response.data : $data');
-    print('response[\'body\'] : ${data['response']['body']}');
     return data['response']['body'];
   }
   return null;
