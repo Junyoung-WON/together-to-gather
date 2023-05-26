@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, make_response,request
-from flask_jwt_extended import JWTManager,get_jwt_identity
+from flask_jwt_extended import JWTManager,get_jwt_identity,jwt_required
 
 from module import config
 from module import user
@@ -26,14 +26,8 @@ big = {'말라뮤트','도베르만','롯트와일러','러프콜리','샤모예
        '시베리안 허스키','마리노이즈','차우차우','달마시안','진돗개','삽살개','스탠다드 푸들','라이카',
        '샤페이','풍산개','세인트 버나드'}
     
-@app.route('/existCheck',methods=['POST']) 
-def existCheck():
-    param = request.get_json()
-    authType = request.headers.get('authType')
-    result = sql.check_user(get_jwt_identity(),authType)
-    return {'check':result}
-    
 @app.route('/dogcheck',methods=['POST']) # {"dog_reg_no":"410100008231638","owner_nm":"임소현"}
+@jwt_required()
 def dogcheck():
     param = request.get_json()
     url = "http://apis.data.go.kr/1543061/animalInfoSrvc/animalInfo?dog_reg_no="+ param['dog_reg_no'] +"&owner_nm="+ param['owner_nm'] +"&_type=json&serviceKey=xhquaZ6vsEzaGfO2%2Bg2mHZ%2BS1Rsitt%2FSsm3dNQCdnndfgGnNN%2B9wAbbF1ZirNZ9Bc2evAl7cwVYGDIFbOHOZfA%3D%3D"
@@ -90,6 +84,7 @@ def dogcheck():
         return {'check':'Error'}
 
 @app.route('/dogreg',methods=['POST'])
+@jwt_required()
 def dogreg():
     param = request.get_json()
     #dogRegNo,dogNm,sexNm,kindNm,size,age,personality
@@ -127,6 +122,7 @@ def dogreg():
         return {'check':'Error'}
 
 @app.route('/profileSet',methods=['POST']) # 로그인 타입(authType) 전달해야 함 ex) kakao,naver
+@jwt_required()
 def profileSet():
     param = request.get_json()
     try:

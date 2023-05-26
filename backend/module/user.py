@@ -24,8 +24,10 @@ def issuance_jwt(user_id): # jwt 발급 함수
 def jwt_test():
     current_user_id = get_jwt_identity()
     print(current_user_id)
-
-    return make_response(jsonify(userid=current_user_id), 200)
+    authType = request.headers.get('authType')
+    result = sql.check_user(current_user_id,authType)
+    #닉네임 리턴해주기
+    return make_response(jsonify(check=result), 200)
 
 # 리프레시 토큰으로 액세스 토큰 재발급
 @blue_user.route('/refresh', methods=['POST'])
