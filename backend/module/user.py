@@ -53,12 +53,18 @@ def kakao_oauth():
     user_information = response.json() #reponse를 json형태로 변환
     kakao_id = user_information['id']
     print(f"kakao_id = {kakao_id}")
+    check = sql.check_user(kakao_id,'kakao')
+    if check:
+        exist = 'yes'
+    else:
+        exist = 'no'
+    
     
     ''' 확인되면 토큰 발급 전에 유저 테이블에 회원 저장 필요 '''
     
     access_token, refresh_token = issuance_jwt(kakao_id)
     
-    return make_response(jsonify(access_token=access_token, refresh_token=refresh_token),200)
+    return make_response(jsonify(access_token=access_token, refresh_token=refresh_token,exist = exist),200)
 
 # 회원가입
 @blue_user.route("/register", methods=['POST'])

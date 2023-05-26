@@ -84,3 +84,21 @@ def cert_refresh(timeStamp):
         cursor.execute(query,(timeStamp))
         db.commit()
         db.close()
+
+def check_user(id,authType):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select * from user where id=%s, authType=%s;"
+        #print(query)
+        cursor.execute(query,(id,authType))
+        try:
+            result = cursor.fetchone()
+            if result:
+                return True
+            else:
+                return False
+        except:
+            return False
+        db.commit()
+        db.close()
+        return False
