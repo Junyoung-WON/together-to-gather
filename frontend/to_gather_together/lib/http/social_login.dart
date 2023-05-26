@@ -1,5 +1,6 @@
 import 'package:flutter_naver_login/flutter_naver_login.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
+import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:io';
@@ -16,19 +17,25 @@ enum LoginPlatform {
 // 카카오 소셜 로그인 : 로그인 성공 시 카카오톡의 인증 토큰을 발급받음
 Future<dynamic> signInWithKakao() async {
   try {
+    // 카카오톡 앱 설치 유무 확인
     bool installed = await isKakaoTalkInstalled();
+    // 앱이 설치되어 있다면 어플을 통해 로그인, 아니라면 웹으로 로그인하여 인증 토큰 받기
     OAuthToken token = installed
         ? await UserApi.instance.loginWithKakaoTalk()
         : await UserApi.instance.loginWithKakaoAccount();
     print('token : $token');
-    final url = Uri.parse('http://211.57.200.6:5000/user/kakao_oauth');
-    var response = await http.post(
-      url,
+
+    var options = BaseOptions(
       headers: {HttpHeaders.authorizationHeader: token.accessToken},
     );
+    var dio = Dio(options);
+    const String kakaoOauthUrl = 'http://211.57.200.6:5000/user/kakao_oauth';
+    var response = await dio.post(
+      kakaoOauthUrl,
+    );
     print('response status code: ${response.statusCode}');
-    print(response.body);
-    var responseList = jsonDecode(response.body);
+    print(response.data);
+    var responseList = response.data;
     return responseList;
   } catch (error) {
     print('카카오톡 로그인 실패');
