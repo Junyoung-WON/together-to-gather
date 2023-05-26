@@ -10,8 +10,8 @@ blue_user = Blueprint("user", __name__, url_prefix="/user")
 '''
 # jwt 관련
 '''
-access_expired_time = datetime.timedelta(seconds=1) # 테스트용으로 짧게 설정
-refresh_expired_time = datetime.timedelta(minutes=2) # 테스트용으로 짧게 설정
+access_expired_time = datetime.timedelta(hours=12) # 테스트용으로 짧게 설정
+refresh_expired_time = datetime.timedelta(hours=24) # 테스트용으로 짧게 설정
 
 def issuance_jwt(user_id): # jwt 발급 함수
     access_token = create_access_token(identity=user_id, expires_delta=access_expired_time)
@@ -54,10 +54,14 @@ def kakao_oauth():
     kakao_id = user_information['id']
     print(f"kakao_id = {kakao_id}")
     check = sql.check_user(kakao_id,'kakao')
-    if check:
-        exist = 'yes'
-    else:
-        exist = 'no'
+    try:
+        check = sql.check_user(kakao_id,'kakao')
+        if check:
+            exist = True
+        else:
+            exist = False
+    except:
+        exist = False
     
     
     ''' 확인되면 토큰 발급 전에 유저 테이블에 회원 저장 필요 '''

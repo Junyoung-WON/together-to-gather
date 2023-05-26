@@ -59,7 +59,7 @@ def cert_add(tokenKey,dogRegNo,cert,timeStamp):
 def cert_check(tokenKey,dogRegNo):
     db = db_connector()
     with db.cursor() as cursor:
-        query = "select * from certification where tokenKey=%s,dogRegNo=%s;"
+        query = "select * from certification where tokenKey=%s and dogRegNo=%s;"
         #print(query)
         cursor.execute(query,(tokenKey,dogRegNo))
         try:
@@ -88,7 +88,7 @@ def cert_refresh(timeStamp):
 def check_user(id,authType):
     db = db_connector()
     with db.cursor() as cursor:
-        query = "select * from user where id=%s, authType=%s;"
+        query = "select * from user where id=%s and authType=%s;"
         #print(query)
         cursor.execute(query,(id,authType))
         try:
@@ -109,6 +109,15 @@ def upload_profile(id,authType,profileImage):
         query = "update user set profileImage = %s where id = %s and authType = %s;"
         #print(query)
         cursor.execute(query,(profileImage,id,authType))
+        db.commit()
+        db.close()
+
+def regi_user(id,dogRegNo,nickname,authType,profileImage):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "insert into user(id,dogRegNo,nickname,authType,profileImage)values (%s, %s, %s,%s,%s)"
+        #print(query)
+        cursor.execute(query,(id,dogRegNo,nickname,authType,profileImage))
         db.commit()
         db.close()
 
