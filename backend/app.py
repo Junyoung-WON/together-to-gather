@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, make_response,request
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager,get_jwt_identity
 
 from module import config
 from module import user
@@ -26,7 +26,13 @@ big = {'말라뮤트','도베르만','롯트와일러','러프콜리','샤모예
        '시베리안 허스키','마리노이즈','차우차우','달마시안','진돗개','삽살개','스탠다드 푸들','라이카',
        '샤페이','풍산개','세인트 버나드'}
     
-
+@app.route('/existCheck',methods=['POST']) 
+def existCheck():
+    param = request.get_json()
+    authType = request.headers.get('authType')
+    result = sql.check_user(get_jwt_identity(),authType)
+    return {'check':result}
+    
 @app.route('/dogcheck',methods=['POST']) # {"dog_reg_no":"410100008231638","owner_nm":"임소현"}
 def dogcheck():
     param = request.get_json()
@@ -133,9 +139,9 @@ def profileSet():
         #임시
         dog_check = True
         #
-        
+
         if dog_check:
-            upload_profile(get_jwt_identity(),param['authType'],path)
+            sql.upload_profile(get_jwt_identity(),param['authType'],path)
             return {'check' : 'success'}
         else:
             if os.path.isfile(path):
