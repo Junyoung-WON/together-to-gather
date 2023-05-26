@@ -19,29 +19,39 @@ import 'dart:io';
 var options = BaseOptions(baseUrl: 'http://211.57.200.6:5000/user');
 var dio = Dio(options);
 
-// 투개더 토큰으로 서버 로그인
-Future<bool> loginWithToken(String tgtAccessToken) async {
+// 투개더 토큰으로 서버 로그인 시도
+Future<dynamic> loginWithToken(String tgtAccessToken, String authType) async {
   tgtAccessToken = "Bearer $tgtAccessToken";
+  print(tgtAccessToken);
+  var result = {
+    'isLogin': false,
+    'isExist': false,
+  };
   try {
-    print("투개더 토큰으로 투개더 서버 로그인 (테스트)");
-    dio.options.headers.addAll(<String, dynamic>{HttpHeaders.authorizationHeader: tgtAccessToken});
+    print("투개더 토큰으로 투개더 서버 로그인 시도");
+    dio.options.headers.addAll(<String, dynamic>{
+      HttpHeaders.authorizationHeader: tgtAccessToken,
+      'authType': authType,
+    });
     var response = await dio.post(
       '/verify',
     );
     print('response status code: ${response.statusCode}');
-    // 액세스 토큰으로 로그인 성공
+    // 액세스 토큰으로 로그인 가능
     if (response.statusCode == 200) {
       print("투개더 로그인 성공");
       print(response.data);
-      return true;
+      result['isLogin'] = true;
+      result['isExist'] = response.data['check'];
+      return result;
     }
     print("투개더 로그인 실패");
     print(response.data);
-    return false;
+    return result;
   } catch (error) {
     print('투개더 로그인 실패');
     print(error.toString());
-    return false;
+    return result;
   }
 }
 
@@ -51,7 +61,8 @@ Future<String> getAccessToken(String tgtRefreshToken) async {
   String newAccessToken = "";
   try {
     print("액세스 토큰 만료, 리프레시 토큰으로 토큰 재발급");
-    dio.options.headers.addAll(<String, dynamic>{HttpHeaders.authorizationHeader: tgtRefreshToken});
+    dio.options.headers.addAll(
+        <String, dynamic>{HttpHeaders.authorizationHeader: tgtRefreshToken});
     var response = await dio.post(
       '/refresh',
     );
