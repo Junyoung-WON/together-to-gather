@@ -17,7 +17,7 @@ class _RegisterPageState extends State<RegisterPage> {
     '조용함': false,
     '애교많음': false,
   };
-  Map<String, String> sizeList = {
+  final Map<String, String> _sizeList = {
     'unknown': 'unknown',
     '대형': 'big',
     '중형': 'middle',
@@ -25,7 +25,14 @@ class _RegisterPageState extends State<RegisterPage> {
   };
 
   List<int> personalityValues = [];
-  String sizeValue = '';
+  String sizeValue = 'unknown';
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  // Text('강아지 사진 업로드'),
-                  CustomTextFormField(label: '강아지 이름'),
+                  CustomTextFormField(label: '강아지 이름', initialValue: '토리', readOnly: true,),
 
                   Text('강아지 크기'),
                   DropdownButton<String>(
@@ -56,7 +62,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       });
                     },
                     // DropdownButton을 클릭하면 나오는 여러 옵션들
-                    items: sizeList.keys.map<DropdownMenuItem<String>>((String value) {
+                    items: _sizeList.keys.map<DropdownMenuItem<String>>((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
                         child: Text(value),
@@ -64,7 +70,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     }).toList(),
                   ),
 
-                  CustomTextFormField(label: '견종'),
+                  CustomTextFormField(label: '견종', initialValue: '믹스', readOnly: true,),
 
                   CustomTextFormField(label: '나이'),
 
