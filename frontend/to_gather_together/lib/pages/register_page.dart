@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  const RegisterPage(
+    {Key? key,
+    required this.authType,
+    required this.dogData,}
+  ) : super(key: key);
+
   // authType이랑 동물등록번호 조회로 받은 데이터 Map을 받아야함!
+  final String authType;
+  final dynamic dogData;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -31,7 +38,6 @@ class _RegisterPageState extends State<RegisterPage> {
   void initState() {
     // TODO: implement initState
     super.initState();
-
   }
 
   @override
@@ -50,7 +56,11 @@ class _RegisterPageState extends State<RegisterPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  CustomTextFormField(label: '강아지 이름', initialValue: '토리', readOnly: true,),
+                  CustomTextFormField(
+                    label: '강아지 이름',
+                    initialValue: '토리',
+                    readOnly: true,
+                  ),
 
                   Text('강아지 크기'),
                   DropdownButton<String>(
@@ -62,7 +72,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       });
                     },
                     // DropdownButton을 클릭하면 나오는 여러 옵션들
-                    items: _sizeList.keys.map<DropdownMenuItem<String>>((String value) {
+                    items: _sizeList.keys
+                        .map<DropdownMenuItem<String>>((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
                         child: Text(value),
@@ -70,7 +81,11 @@ class _RegisterPageState extends State<RegisterPage> {
                     }).toList(),
                   ),
 
-                  CustomTextFormField(label: '견종', initialValue: '믹스', readOnly: true,),
+                  CustomTextFormField(
+                    label: '견종',
+                    initialValue: '믹스',
+                    readOnly: true,
+                  ),
 
                   CustomTextFormField(label: '나이'),
 

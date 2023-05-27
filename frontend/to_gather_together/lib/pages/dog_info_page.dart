@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/tgt_register.dart';
+import 'package:to_gather_together/pages/register_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class GetDogInfoPage extends StatefulWidget {
@@ -121,27 +122,6 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                       onFieldSubmitted: (_) =>
                           FocusScope.of(context).requestFocus(_birthFocusNode),
                     ),
-                    // // 소유자 생년월일
-                    // CustomTextFormField(
-                    //   label: '소유자 생년월일',
-                    //   hintText: '주민등록번호 앞 6자리',
-                    //   onSaved: (newValue) {
-                    //     setState(() {
-                    //       _ownerBirth = newValue as String;
-                    //     });
-                    //   },
-                    //   validator: (value) {
-                    //     if (value == null || value.isEmpty) {
-                    //       return '소유자의 생년월일을 입력하세요.';
-                    //     }
-                    //     if (!RegExp(r'^\d{6}$').hasMatch(value)) {
-                    //       return '6자리의 숫자(주민번호 앞 6자리)로 입력해주세요.';
-                    //     }
-                    //     return null;
-                    //   },
-                    //   textInputAction: TextInputAction.none,
-                    //   focusNode: _birthFocusNode,
-                    // ),
                   ],
                 ),
               ),
@@ -149,14 +129,25 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
 
             // 버튼?
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 if (_formKey.currentState!.validate()) {
                   _formKey.currentState!.save();
                   // 제출 및 동물 등록 조회
-
-                  print(
-                      '_regNo: $_regNo, _ownerName: $_ownerName');
-                  getAnimalInfoReq(_regNo, _ownerName);
+                  print('_regNo: $_regNo, _ownerName: $_ownerName');
+                  var response = await getAnimalInfoReq(_regNo, _ownerName);
+                  if (response['check'] == 'OK') {
+                    Navigator.push(context,
+                      MaterialPageRoute(
+                        builder: (context)
+                          => RegisterPage(dogData : response, authType : widget.authType),
+                      )
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text('동물등록 조회에 실패하였습니다.\n동물등록번호와 소유자 성함을 확인해주세요'),
+                    duration: Duration(seconds: 4),
+                  ));
+                  }
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('올바른 형식을 작성해주세요.'),
