@@ -6,6 +6,7 @@ from module import user
 from module import sql
 from module import walkingTrail
 
+from ultralytics import YOLO 
 import pymysql
 import time
 import requests
@@ -13,6 +14,7 @@ import pprint
 import json
 import os
 import re
+import cv2
 
 app = Flask(__name__)
 app.config['JWT_SECRET_KEY'] = config.jwt_key
@@ -144,16 +146,32 @@ def profileSet():
     #param = request.get_json()
     try:
         f = request.files['file']
-        #print(f)
+        # print(f)
         user_id = request.headers.get('authType') +'_'+ str(get_jwt_identity())
         print(user_id)
         path = './file/profile/'+user_id+'.png'
         f.save(path)
         
         ''' object detection 으로 강아지 얼굴인지 판별해서 T/F 넘기기 = dog_check '''
-        #임시
-        dog_check = True
-        #
+        model = YOLO("yolov8n.pt")
+        res = model.predict(path, conf=0.5)
+        result = res[0]
+        classes = []
+        dog_check = False
+
+        for box in result.boxes:
+            class_id = result.names[box.cls[0].item()]
+            classes.append(class_id)
+
+        print(classes)
+
+        if 'dog' in classes:
+            dog_check = True
+        
+        if 'person' in classes:
+            dog_check = False
+        
+        # dog_check = True
 
         if dog_check:
             sql.upload_profile(get_jwt_identity(),request.headers.get('authType'),path)
