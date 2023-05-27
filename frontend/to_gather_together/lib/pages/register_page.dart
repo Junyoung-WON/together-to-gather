@@ -3,6 +3,7 @@ import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
+  // authType이랑 동물등록번호 조회로 받은 데이터 Map을 받아야함!
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -16,7 +17,6 @@ class _RegisterPageState extends State<RegisterPage> {
     '조용함': false,
     '애교많음': false,
   };
-  // List<String> _personalityTagList = ['안지랄맞음', '좀지랄맞음', '개지랄맞음'];
 
   @override
   Widget build(BuildContext context) {
@@ -33,17 +33,23 @@ class _RegisterPageState extends State<RegisterPage> {
                 // 생각해보니 드롭다운은 하나의 옵션만 선택이 가능하니 부적합할 것 같다.
                 // 여러 개의 성격 태그를 중복 선택할 수 있어야 하니 다른 위젯을 사용하자.
                 Text('강아지 성격(드롭박스 형태)'),
-                ListView(
-                  children: personalityValues.keys.map((String key) {
-                    return CheckboxListTile(
-                        title: Text(key),
-                        value: personalityValues[key],
-                        onChanged: (value) {
-                          setState(() {
-                            personalityValues[key] = value!;
-                          });
-                        });
-                  }).toList(),
+                SingleChildScrollView(
+                  child: SizedBox(
+                    height: 200,
+                    child: ListView(
+                      children: personalityValues.keys.map((String key) {
+                        return CheckboxListTile(
+                            title: Text(key),
+                            value: personalityValues[key],
+                            onChanged: (value) {
+                              setState(() {
+                                personalityValues[key] = value!;
+                              });
+                              print(personalityValues);
+                            });
+                      }).toList(),
+                    ),
+                  ),
                 ),
                 // DropdownButton<String>(
                 //   value: dropdownValue, // DropdownButton에 기본적으로 설정된 값

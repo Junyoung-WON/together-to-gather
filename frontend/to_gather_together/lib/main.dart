@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
-import 'package:to_gather_together/pages/dog_info_page.dart';
 import 'package:to_gather_together/pages/splsh_screen.dart';
+
+// for test
+import 'package:to_gather_together/pages/dog_info_page.dart';
+import 'package:to_gather_together/pages/register_page.dart';
 
 void main() {
   KakaoSdk.init(
@@ -18,7 +21,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: '투개더',
       // home: GetDogInfoPage(),
-      home: SplashScreen(),
+      home: RegisterPage(),
+      // home: SplashScreen(),
     );
   }
 }
