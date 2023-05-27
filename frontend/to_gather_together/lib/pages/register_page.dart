@@ -10,13 +10,22 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  Map<String, bool> personalityValues = {
+  Map<String, bool> personalityList = {
     '안지랄맞음': false,
     '좀지랄맞음': false,
     '개지랄맞음': false,
     '조용함': false,
     '애교많음': false,
   };
+  Map<String, String> sizeList = {
+    'unknown': 'unknown',
+    '대형': 'big',
+    '중형': 'middle',
+    '소형': 'small',
+  };
+
+  List<int> personalityValues = [];
+  String sizeValue = '';
 
   @override
   Widget build(BuildContext context) {
@@ -26,35 +35,53 @@ class _RegisterPageState extends State<RegisterPage> {
           children: [
             Text(
               '내 아이의 정보를 입력해주세요!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             Form(
                 child: SizedBox(
-                  height: 600,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                  Text('강아지 사진 업로드'),
-                  CustomTextFormField(label: 'label'),
-                  // 생각해보니 드롭다운은 하나의 옵션만 선택이 가능하니 부적합할 것 같다.
-                  // 여러 개의 성격 태그를 중복 선택할 수 있어야 하니 다른 위젯을 사용하자.
+              height: 600,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  // Text('강아지 사진 업로드'),
+                  CustomTextFormField(label: '강아지 이름'),
+
+                  Text('강아지 크기'),
+                  DropdownButton<String>(
+                    value: 'unknown', // DropdownButton에 기본적으로 설정된 값
+                    // 옵션을 선택하면 DropdownButton값을 선택한 옵션으로 바꾸는 기능
+                    onChanged: (String? newValue) {
+                      setState(() {
+                        sizeValue = newValue!;
+                      });
+                    },
+                    // DropdownButton을 클릭하면 나오는 여러 옵션들
+                    items: sizeList.keys.map<DropdownMenuItem<String>>((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList(),
+                  ),
+
+                  CustomTextFormField(label: '견종'),
+
+                  CustomTextFormField(label: '나이'),
+                  
                   Text('강아지 성격(체크박스 형태)'),
                   SingleChildScrollView(
                     child: SizedBox(
                       height: 200,
                       child: ListView(
-                        children: personalityValues.keys.map((String key) {
+                        children: personalityList.keys.map((String key) {
                           return CheckboxListTile(
                               title: Text(key),
-                              value: personalityValues[key],
+                              value: personalityList[key],
                               onChanged: (value) {
                                 setState(() {
-                                  personalityValues[key] = value!;
+                                  personalityList[key] = value!;
                                 });
-                                print(personalityValues);
+                                print(personalityList);
                               });
                         }).toList(),
                       ),
@@ -77,9 +104,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   //     );
                   //   }).toList(),
                   // ),
-                              ],
-                            ),
-                )),
+                ],
+              ),
+            )),
           ],
         ),
       ),
