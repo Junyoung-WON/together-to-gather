@@ -15,7 +15,7 @@ blue_walkingTrail = Blueprint("walkingTrail", __name__, url_prefix="/walkingTrai
 # 좌표 리스트 json 예시
 '''
 {
-    "coordinatesList" : "[[35.84, 128.76], [35.8412, 128.7612], [35.8407, 128.7591], [35.8412, 128.76]]"
+    "coordinatesList" : [[35.84, 128.76], [35.8412, 128.7612], [35.8407, 128.7591], [35.8412, 128.76]]
 }
 '''
 @blue_walkingTrail.route('/register', methods=['POST'])
@@ -49,7 +49,8 @@ def register():
 
     return make_response(jsonify(msg='registering'), 200)
 
-def save(map, user_id, coordinatesList): # 지도 png 저장 및 키워드 추출
+# 지도 png 저장 및 키워드 추출
+def save(map, user_id, coordinatesList):
     # 지도 png 저장
     img_data = map._to_png(0)
     img = Image.open(io.BytesIO(img_data))
@@ -66,6 +67,7 @@ def save(map, user_id, coordinatesList): # 지도 png 저장 및 키워드 추�
     keywords_txt = ','.join(keywords)
     sql.update_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), keywords_txt)
 
+# 산책로 추천
 @blue_walkingTrail.route('/recommend', methods=['POST'])
 def recommendation():
     json = request.get_json()
@@ -75,3 +77,12 @@ def recommendation():
     recommend = recommendationSystem()
     recommend.calculateSimilarity()
     # print(recommend.findSim(os.path.join('file/walkingTrails', )))
+
+# 산책로 조회
+@blue_walkingTrail.route('/view', methods=['GET'])
+def view():
+    trailId = request.args.get('trailId')
+    coordinate_list = sql.get_walkingTrail_list(os.path.join("file/walkingTrails", f"{trailId}.png"))
+    
+    return make_response(jsonify(coordinate_list = coordinate_list), 200)
+    
