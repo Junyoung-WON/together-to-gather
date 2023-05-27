@@ -31,7 +31,7 @@ def input_dog(dogNm,sexNm,kindNm,neuterYn,dogRegNo):
     db = db_connector()
     with db.cursor() as cursor:
         query = """
-        insert into doginfo(dogNm,sexNm,kindNm,neuterYn,dogRegNo)
+        insert into dogInfo(dogNm,sexNm,kindNm,neuterYn,dogRegNo)
         values (%s, %s, %s,%s,%s)
         """
         cursor.execute(query,(dogNm,sexNm,kindNm,neuterYn,dogRegNo))
@@ -41,8 +41,8 @@ def input_dog(dogNm,sexNm,kindNm,neuterYn,dogRegNo):
 def regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality):
     db = db_connector()
     with db.cursor() as cursor:
-        query = "insert into doginfo(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)values (%s, %s, %s,%s,%s,%s,%s)"
-        #print(query)
+        query = "insert into dogInfo(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)values (%s, %s, %s,%s,%s,%s,%s)"
+        print(query)
         cursor.execute(query,(dogRegNo,dogNm,sexNm,kindNm,size,age,personality))
         db.commit()
         db.close()
@@ -64,10 +64,11 @@ def cert_check(tokenKey,dogRegNo):
         cursor.execute(query,(tokenKey,dogRegNo))
         try:
             result = cursor.fetchall()
-            print(result)
-            print(type(result))
-            for data in result:
-                print(data)
+            #print(result)
+            #print(type(result))
+            if(result == ()):
+                return False
+                #return True
             #if(result == None):
             #    return False
         except:
@@ -180,7 +181,7 @@ def check_profile(id,authType):
     db = db_connector()
     with db.cursor() as cursor:
         query = "select profileImage from user where id=%s and authType=%s;"
-        cursor.execute(query)
+        cursor.execute(query,(id,authType))
         result = cursor.fetchone()
         db.commit()
         db.close()

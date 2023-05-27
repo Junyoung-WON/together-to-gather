@@ -77,10 +77,13 @@ def dogcheck():
         tokenKey = request.headers.get('Authorization')
         timeStamp = int(time.time())
         if(sql.cert_check(tokenKey,dogRegNo)==True):
-            return {'check':'certificated'}
+            #return {'check':'certificated'}
+            res['check'] = 'certificated'
+        else:
+            sql.cert_add(tokenKey,dogRegNo,True,timeStamp)
         if(sql.check_dogInfo(dogRegNo)==True):
             return {'check':'existed dog'}
-        sql.cert_add(tokenKey,dogRegNo,True,timeStamp)
+        
 
         return res
     except:
@@ -90,29 +93,25 @@ def dogcheck():
 @jwt_required()
 def dogreg():
     param = request.get_json()
+    
     #dogRegNo,dogNm,sexNm,kindNm,size,age,personality
     try:
         timeStamp = int(time.time())-5000
         sql.cert_refresh(timeStamp)
         dogRegNo = param['dogRegNo']
-        print(dogRegNo)
         dogNm = param['dogNm']
-        print(dogNm)
         sexNm = param['sexNm']
-        print(sexNm)
         kindNm = param['kindNm']
-        print(kindNm)
         size = param['size']
-        print(size)
         age = int(param['age'])
-        print(age)
         personality = param['personality']
-        print(personality)
+        
         tokenKey = request.headers.get('Authorization')
         if(sql.cert_check(tokenKey,dogRegNo)==False):
             return {'check':'not certification'}
         if(sql.check_dogInfo(dogRegNo)==True):
             return {'check':'existed dog'}
+        
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
         id = get_jwt_identity()
         #
@@ -133,6 +132,7 @@ def dogreg():
         authType = request.headers.get('authType')
         profileImage = ''
         sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
+        
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
     except:
@@ -141,24 +141,28 @@ def dogreg():
 @app.route('/profileSet',methods=['POST']) # 로그인 타입(authType) 전달해야 함 ex) kakao,naver
 @jwt_required()
 def profileSet():
-    param = request.get_json()
+    #param = request.get_json()
     try:
         f = request.files['file']
-        user_id = request.headers.get('authType') +'_'+ get_jwt_identity()
+        #print(f)
+        user_id = request.headers.get('authType') +'_'+ str(get_jwt_identity())
+        print(user_id)
         path = './file/profile/'+user_id+'.png'
         f.save(path)
-
+        
         ''' object detection 으로 강아지 얼굴인지 판별해서 T/F 넘기기 = dog_check '''
         #임시
         dog_check = True
         #
 
         if dog_check:
-            sql.upload_profile(get_jwt_identity(),param['authType'],path)
+            sql.upload_profile(get_jwt_identity(),request.headers.get('authType'),path)
+            print('t')
             return {'check' : 'success'}
         else:
             if os.path.isfile(path):
                 os.remove(path)
+                print('f')
             return {'check' : 'fail'}
 
     except:
