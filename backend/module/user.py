@@ -28,7 +28,7 @@ def jwt_test():
     result = sql.check_user(current_user_id,authType)
     if result == True:
         profilepath = sql.check_profile(current_user_id,authType)
-        if(profilepath[0][0]==''):
+        if(profilepath[0]==''):
             res = 1
         else:
             res = 2
