@@ -71,7 +71,7 @@ class _LoginPageState extends State<LoginPage> {
                                 key: 'access', value: accessToken);
                             await storage.write(
                                 key: 'refresh', value: refreshToken);
-                            await storage.write(key: 'oauth', value: 'kakao');
+                            await storage.write(key: 'auth', value: 'kakao');
 
                             // 새로 발급받은 토큰으로 투개더 로그인 시도
                             var result = await loginWithToken(accessToken, 'kakao');
