@@ -136,3 +136,52 @@ def update_walkingTrail(id, keywords):
         cursor.execute(query, (keywords, id))
         db.commit()
         db.close()
+
+def get_nickname():
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select nickname from user;"
+        cursor.execute(query)
+        result = cursor.fetchall()
+        db.commit()
+        db.close()
+        return result
+
+def check_dogInfo(dogRegNo):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select * from dogInfo where dogRegNo=%s;"
+        #print(query)
+        cursor.execute(query,(dogRegNo))
+        try:
+            result = cursor.fetchone()
+            if result:
+                return True
+            else:
+                return False
+        except:
+            return False
+        db.commit()
+        db.close()
+        return False
+
+def get_nickname(id,authType):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select nickname from user where id=%s and authType=%s;"
+        #print(query)
+        cursor.execute(query,(id,authType))
+        db.commit()
+        db.close()
+        result = cursor.fetchone()
+        return result
+
+def check_profile(id,authType):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select profileImage from user where id=%s and authType=%s;"
+        cursor.execute(query)
+        result = cursor.fetchone()
+        db.commit()
+        db.close()
+        return result
