@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_naver_login/flutter_naver_login.dart';
+import 'package:to_gather_together/pages/dog_info_page.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import '../http/social_login.dart';
 import '../http/tgt_login.dart';
@@ -61,21 +62,38 @@ class _LoginPageState extends State<LoginPage> {
                           onTap: () async {
                             // 카카오톡으로 로그인하여 인증
                             var response = await signInWithKakao();
+                            // 소셜 인증하여 받은 토큰을 기기에 저장
                             String accessToken = response['access_token'];
                             String refreshToken = response['refresh_token'];
-                            int kakaoId = response['kakao_id'];
+                            bool existUser = response['exist'];
                             print("access token : $accessToken");
-                            print("kakao id : $kakaoId");
                             await storage.write(
                                 key: 'access', value: accessToken);
                             await storage.write(
                                 key: 'refresh', value: refreshToken);
-                            if (await loginWithToken(accessToken)) {
-                              // print("메인 페이지입니다!");
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: ((context) => MainPage()))
-                                );
+                            await storage.write(key: 'oauth', value: 'kakao');
+
+                            // 새로 발급받은 토큰으로 투개더 로그인 시도
+                            var result = await loginWithToken(accessToken, 'kakao');
+                            if(result['isLogin']){
+                              // 기존 사용자(DB에 존재하는 사용자)
+                              if (existUser) {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: ((context) => MainPage())));
+                              }
+                              // 새로운 사용자(DB에 존재하지 않는 사용자)
+                              else {
+                                // 회원가입 절차 시작
+                                // 테스트로 강아지 정보 조회 페이지로 이동
+                                // 약관동의 페이지 완성되면 약관 동의 페이지로 이동
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: ((context) =>
+                                            GetDogInfoPage(authType: 'kakao'))));
+                              }
                             }
                           },
                           child: Image.asset(
