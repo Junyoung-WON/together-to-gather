@@ -136,3 +136,13 @@ def update_walkingTrail(id, keywords):
         cursor.execute(query, (keywords, id))
         db.commit()
         db.close()
+
+def get_walkingTrail_list(id):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "SELECT coordinate_list FROM walkingTrailsInfo WHERE id = %s"
+        cursor.execute(query, (id))
+        try:
+            return eval(cursor.fetchall()[0][0])
+        except:
+            return []
