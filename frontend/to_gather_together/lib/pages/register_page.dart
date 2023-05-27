@@ -32,50 +32,54 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
             ),
             Form(
-                child: Column(
-              children: [
-                Text('강아지 사진 업로드'),
-                CustomTextFormField(label: 'label'),
-                // 생각해보니 드롭다운은 하나의 옵션만 선택이 가능하니 부적합할 것 같다.
-                // 여러 개의 성격 태그를 중복 선택할 수 있어야 하니 다른 위젯을 사용하자.
-                Text('강아지 성격(체크박스 형태)'),
-                SingleChildScrollView(
-                  child: SizedBox(
-                    height: 200,
-                    child: ListView(
-                      children: personalityValues.keys.map((String key) {
-                        return CheckboxListTile(
-                            title: Text(key),
-                            value: personalityValues[key],
-                            onChanged: (value) {
-                              setState(() {
-                                personalityValues[key] = value!;
+                child: SizedBox(
+                  height: 600,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                  Text('강아지 사진 업로드'),
+                  CustomTextFormField(label: 'label'),
+                  // 생각해보니 드롭다운은 하나의 옵션만 선택이 가능하니 부적합할 것 같다.
+                  // 여러 개의 성격 태그를 중복 선택할 수 있어야 하니 다른 위젯을 사용하자.
+                  Text('강아지 성격(체크박스 형태)'),
+                  SingleChildScrollView(
+                    child: SizedBox(
+                      height: 200,
+                      child: ListView(
+                        children: personalityValues.keys.map((String key) {
+                          return CheckboxListTile(
+                              title: Text(key),
+                              value: personalityValues[key],
+                              onChanged: (value) {
+                                setState(() {
+                                  personalityValues[key] = value!;
+                                });
+                                print(personalityValues);
                               });
-                              print(personalityValues);
-                            });
-                      }).toList(),
+                        }).toList(),
+                      ),
                     ),
                   ),
-                ),
-                // DropdownButton<String>(
-                //   value: dropdownValue, // DropdownButton에 기본적으로 설정된 값
-                //   // 옵션을 선택하면 DropdownButton값을 선택한 옵션으로 바꾸는 기능
-                //   onChanged: (String? newValue) {
-                //     setState(() {
-                //       dropdownValue = newValue!;
-                //     });
-                //   },
-                //   // DropdownButton을 클릭하면 나오는 여러 옵션들
-                //   items: _personalityTagList
-                //       .map<DropdownMenuItem<String>>((String value) {
-                //     return DropdownMenuItem<String>(
-                //       value: value,
-                //       child: Text(value),
-                //     );
-                //   }).toList(),
-                // ),
-              ],
-            )),
+                  // DropdownButton<String>(
+                  //   value: dropdownValue, // DropdownButton에 기본적으로 설정된 값
+                  //   // 옵션을 선택하면 DropdownButton값을 선택한 옵션으로 바꾸는 기능
+                  //   onChanged: (String? newValue) {
+                  //     setState(() {
+                  //       dropdownValue = newValue!;
+                  //     });
+                  //   },
+                  //   // DropdownButton을 클릭하면 나오는 여러 옵션들
+                  //   items: _personalityTagList
+                  //       .map<DropdownMenuItem<String>>((String value) {
+                  //     return DropdownMenuItem<String>(
+                  //       value: value,
+                  //       child: Text(value),
+                  //     );
+                  //   }).toList(),
+                  // ),
+                              ],
+                            ),
+                )),
           ],
         ),
       ),
