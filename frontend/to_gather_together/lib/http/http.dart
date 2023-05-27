@@ -1,5 +1,42 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+// 액세스 토큰을 내부 저장소에서 꺼내오는 함수
+Future<String?> getTgtToken() async {
+  var storage = FlutterSecureStorage();
+  String? accessToken = await storage.read(key: 'access');
+  print(accessToken);
+  return accessToken;
+}
+
+Dio testDioReturn() {
+  var options = BaseOptions(
+    baseUrl: 'http://211.57.200.6:5000',
+    // headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
+    // connectTimeout: 5000,
+    // receiveTimeout: 3000,
+  );
+  return Dio(options);
+}
+
+// Dio에 대한 옵션 설정 및 객체 생성 함수
+Future<Dio?> initDio() async {
+  String? accessToken = await getTgtToken() as String;
+  if (accessToken.isNotEmpty) {
+    var options = BaseOptions(
+      baseUrl: 'http://211.57.200.6:5000',
+      headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
+      connectTimeout: 5000,
+      receiveTimeout: 3000,
+    );
+    return Dio(options);
+  } else {
+    print('error : null access token');
+    return null;
+  }
+}
 
 Future<dynamic> getWeatherReq() async {
   var dio = Dio();
@@ -74,6 +111,52 @@ Future<dynamic> getAnimalInfoReq(
     var data = response.data;
     print('response.data : $data');
     return data['response']['body'];
+  }
+  return null;
+}
+
+/// 서버로 사용자의 산책 경로를 전송해주는 http
+Future<dynamic> sendLocations(dynamic locations) async {
+  List locationsList = [];
+  for (var location in locations) {
+    List item = [];
+    item.add(location['latitude']);
+    item.add(location['longitude']);
+    locationsList.add(item);
+  }
+  print(locationsList);
+
+  var dio = testDioReturn();
+
+  var response = await dio
+      .post('/walkingTrail/register', data: {"coordinatesList": locationsList});
+
+  print('status code : ${response.statusCode}');
+  // 전송 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data;
+  }
+  return null;
+}
+
+// 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude)
+Future<dynamic> viewRecommendedTrail(String trailId, dynamic myLocation) async {
+  var dio = testDioReturn();
+
+  var response = await dio.get('/walkingTrail/view', queryParameters: {
+    "trailId": trailId,
+    "latitude": myLocation['latitude'],
+    "longitude": myLocation['longitude'],
+  });
+
+  print('status code : ${response.statusCode}');
+  // 전송 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['coordinate_list'];
   }
   return null;
 }
