@@ -15,7 +15,7 @@ class recommendationSystem():
         db = sql.db_connector()
         df = None
         with db.cursor() as cursor:
-            query = "SELECT * FROM walkingTrailsInfo"
+            query = "SELECT id, keywords, vote_average, vote_count FROM walkingTrailsInfo"
             df = pd.read_sql_query(query, db)
         new_data = {
             'id' : ['for_recommend'],
