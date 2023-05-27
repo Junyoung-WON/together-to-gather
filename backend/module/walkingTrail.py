@@ -63,3 +63,13 @@ def save(map, coordinatesList): # 지도 png 저장 및 키워드 추출
     # 키워드 업데이트 sql
     keywords_txt = ','.join(keywords)
     sql.update_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), keywords_txt)
+
+@blue_walkingTrail.route('/recommend', methods=['POST'])
+def recommendation():
+    json = request.get_json()
+    # 유저 위치에 가까운거 부터 할까? 추천 기준을 어떻게 해야할까
+    # coordinatesList = json['']
+
+    recommend = recommendationSystem()
+    recommend.calculateSimilarity()
+    # print(recommend.findSim(os.path.join('file/walkingTrails', )))
