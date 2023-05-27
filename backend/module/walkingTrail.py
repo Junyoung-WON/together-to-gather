@@ -7,6 +7,7 @@ import folium, io, os
 
 from module import sql
 from module.keyword import keyWordModel
+from module.recommendation import recommendationSystem
 
 blue_walkingTrail = Blueprint("walkingTrail", __name__, url_prefix="/walkingTrail")
 
@@ -19,6 +20,8 @@ blue_walkingTrail = Blueprint("walkingTrail", __name__, url_prefix="/walkingTrai
 '''
 @blue_walkingTrail.route('/register', methods=['POST'])
 def register():
+    # user_id = get_jwt_identity()
+    user_id = 'dummy'
     json = request.get_json()
     coordinatesList = json['coordinatesList']
 
@@ -38,23 +41,22 @@ def register():
         zoom_range = 17
     else:
         zoom_range = 16
-    
 
     map = folium.Map(location=center, zoom_start=zoom_range)
 
-    t = Thread(target=save, args=(map,))
+    t = Thread(target=save, args=(map, user_id, coordinatesList, ))
     t.start()
 
-    return "success"
+    return make_response(jsonify(msg='registering'), 200)
 
-def save(map): # 지도 png 저장 및 키워드 추출
+def save(map, user_id, coordinatesList): # 지도 png 저장 및 키워드 추출
     # 지도 png 저장
     img_data = map._to_png(0)
     img = Image.open(io.BytesIO(img_data))
     path = os.path.join(os.getcwd(), "file/walkingTrails")
     count = len(os.listdir(path)) + 1
     img.save(f'{path}/{count}.png')
-    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"))
+    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), user_id, str(coordinatesList))
 
     # 키워드 추출
     model = keyWordModel()
@@ -63,3 +65,13 @@ def save(map): # 지도 png 저장 및 키워드 추출
     # 키워드 업데이트 sql
     keywords_txt = ','.join(keywords)
     sql.update_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), keywords_txt)
+
+@blue_walkingTrail.route('/recommend', methods=['POST'])
+def recommendation():
+    json = request.get_json()
+    # 유저 위치에 가까운거 부터 할까? 추천 기준을 어떻게 해야할까
+    # coordinatesList = json['']
+
+    recommend = recommendationSystem()
+    recommend.calculateSimilarity()
+    # print(recommend.findSim(os.path.join('file/walkingTrails', )))
