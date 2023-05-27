@@ -48,7 +48,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                   Text('강아지 크기'),
                   DropdownButton<String>(
-                    value: 'unknown', // DropdownButton에 기본적으로 설정된 값
+                    value: sizeValue, // DropdownButton에 기본적으로 설정된 값
                     // 옵션을 선택하면 DropdownButton값을 선택한 옵션으로 바꾸는 기능
                     onChanged: (String? newValue) {
                       setState(() {
@@ -67,7 +67,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   CustomTextFormField(label: '견종'),
 
                   CustomTextFormField(label: '나이'),
-                  
+
                   Text('강아지 성격(체크박스 형태)'),
                   SingleChildScrollView(
                     child: SizedBox(
