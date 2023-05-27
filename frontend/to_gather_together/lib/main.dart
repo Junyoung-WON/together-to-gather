@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
       title: '투개더',
       // home: GetDogInfoPage(),
       // home: RegisterPage(),
-      // home: SplashScreen(),
+      home: SplashScreen(),
     );
   }
 }

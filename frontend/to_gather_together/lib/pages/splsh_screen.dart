@@ -71,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   _tgtLogin() async {
 
-    await storage.deleteAll();  //테스트 용 코드
+    // await storage.deleteAll();  //테스트 용 코드
 
     // 투개더 액세스, 리프레시 토큰을 SecureStorage에서 불러옴
     accessToken = (await storage.read(key: 'access'));
