@@ -45,7 +45,7 @@ def register():
     t = Thread(target=save, args=(map,))
     t.start()
 
-    return "success"
+    return make_response(jsonify(msg='registering'), 200)
 
 def save(map): # 지도 png 저장 및 키워드 추출
     # 지도 png 저장
