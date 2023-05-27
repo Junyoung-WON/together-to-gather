@@ -3,9 +3,10 @@ from flask_jwt_extended import create_access_token, create_refresh_token, jwt_re
 from werkzeug.security import generate_password_hash, check_password_hash
 from PIL import Image
 from threading import Thread
-import folium, io, os
+import folium, io, os, math, requests, json
 
 from module import sql
+from module import config
 from module.keyword import keyWordModel
 from module.recommendation import recommendationSystem
 
@@ -82,7 +83,74 @@ def recommendation():
 @blue_walkingTrail.route('/view', methods=['GET'])
 def view():
     trailId = request.args.get('trailId')
-    coordinate_list = sql.get_walkingTrail_list(os.path.join("file/walkingTrails", f"{trailId}.png"))
+    latitude = eval(request.args.get('latitude')) # 위도
+    longitude = eval(request.args.get('longitude')) # 경도
     
-    return make_response(jsonify(coordinate_list = coordinate_list), 200)
+    coordinateList = sql.get_walkingTrail_list(os.path.join("file/walkingTrails", f"{trailId}.png"))
+    near_idx = findNearestCoordinate(latitude, longitude, coordinateList)
+    near_lat = coordinateList[near_idx][0]
+    near_long = coordinateList[near_idx][1]
+
+    # 가장 가까운  산책로 -> 유저 -> 산책로 좌표 리스트
+    user2trail = get_directions(latitude, longitude, near_lat, near_long) 
+
+    coordinateList[near_idx:near_idx] = user2trail
+
+    return make_response(jsonify(coordinateList = coordinateList), 200)
+
+# 하버사인 공식 (지구를 구로 가정하고 두 좌표 간의 거리를 계산)
+def haversine(lat1, lon1, lat2, lon2):
+    R = 6371  # Radius of the Earth in kilometers
+    phi_1 = math.radians(lat1)
+    phi_2 = math.radians(lat2)
+    delta_phi = math.radians(lat2 - lat1)
+    delta_lambda = math.radians(lon2 - lon1)
+    a = math.sin(delta_phi / 2)**2 + math.cos(phi_1) * math.cos(phi_2) * math.sin(delta_lambda / 2)**2
+    res = R * (2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)))
+    return res * 1000  # return in meters
+
+# 현재 위치에서 가장 가까운 산책로 좌표의 인덱스 찾기
+def findNearestCoordinate(latitude, longitude, coordinateList):
+    nearest_index = None
+    nearest_distance = None
+
+    for i, coordinate in enumerate(coordinateList):
+        distance = haversine(latitude, longitude, coordinate[0], coordinate[1])
+        if nearest_distance is None or distance < nearest_distance:
+            nearest_index = i
+            nearest_distance = distance
+
+    return nearest_index
+
+# 최단 경로 조회
+def get_directions(latitude, longitude, near_lat, near_long):
+    appKey = config.sk_api
+    headers = {"appKey": appKey}
+    params = {
+        "startX": near_long,
+        "startY": near_lat,
+        "endX": longitude,
+        "endY": latitude,
+        "reqCoordType": "WGS84GEO",
+        "resCoordType": "WGS84GEO",
+        "startName": "start",
+        "endName": "end",
+        "searchOption": 10
+    }
+
+    response = requests.post("https://apis.openapi.sk.com/tmap/routes/pedestrian", headers=headers, params=params)
+
+    directions = []
+    if response.status_code == 200:
+        directions = json.loads(response.text)
     
+    coordinates = []
+    for feature in directions['features']:
+        geometry = feature['geometry']
+        if geometry['type'] == 'LineString':
+            # [경도, 위도] -> [위도, 경도]로 변환
+            line_coordinates = [[coord[1], coord[0]] for coord in geometry['coordinates']]
+            coordinates.extend(line_coordinates)
+    
+    reversed_coordinates = coordinates[::-1]
+    return coordinates + reversed_coordinates
