@@ -10,13 +10,25 @@ Future<String?> getTgtToken() async {
   return accessToken;
 }
 
+// 액세스 토큰을 내부 저장소에서 꺼내오는 함수
+Future<String?> getAuthType() async {
+  var storage = FlutterSecureStorage();
+  String? authType = await storage.read(key: 'auth');
+  print(authType);
+  return authType;
+}
+
 // Dio에 대한 옵션 설정 및 객체 생성 함수
 Future<Dio?> initDio() async {
   String? accessToken = await getTgtToken() as String;
+  String? authType = await getAuthType() as String;
   if (accessToken.isNotEmpty) {
     var options = BaseOptions(
       baseUrl: 'http://211.57.200.6:5000',
-      headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
+      headers: {
+        HttpHeaders.authorizationHeader: 'Bearer $accessToken',
+        'autyType' : authType
+        },
       connectTimeout: 5000,
       receiveTimeout: 3000,
     );
@@ -52,3 +64,5 @@ Future<dynamic> getAnimalInfoReq(String regNo, String ownerName) async {
   }
   return null;
 }
+
+// post, /dogreg
