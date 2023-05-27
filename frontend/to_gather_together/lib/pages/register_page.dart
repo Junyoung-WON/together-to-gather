@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/tgt_register.dart';
+import 'package:to_gather_together/pages/reg_profile_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -37,7 +38,7 @@ class _RegisterPageState extends State<RegisterPage> {
   Map<String, dynamic> regData = {};
   List<int> personalityValues = [];
   String sizeValue = '';
-  int ageValue = 0;
+  String ageValue = '';
 
   @override
   void initState() {
@@ -45,8 +46,9 @@ class _RegisterPageState extends State<RegisterPage> {
     super.initState();
     setState(() {
       regData = widget.dogData;
+      personalityValues = [];
       sizeValue = regData['size'];
-      ageValue = 0;
+      ageValue = '0';
     });
   }
 
@@ -101,7 +103,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         label: '나이',
                         onSaved: (value) {
                           setState(() {
-                            ageValue = value as int;
+                            ageValue = value;
                             print('ageValue = $ageValue');
                           });
                         },
@@ -110,7 +112,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             return '강아지 나이를 입력하세요.';
                           }
                           if (!RegExp(r'^\d{1,}$').hasMatch(value) ||
-                              value < 0) {
+                              int.parse(value) < 0) {
                             return '올바른 나이를 입력하세요.';
                           }
                           return null;
@@ -142,6 +144,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             // regData를 업데이트
                             regData['size'] = _sizeList[sizeValue];
                             regData['age'] = ageValue;
+                            personalityValues.clear();
                             int i = 0;
                             for (String personality in personalityList.keys) {
                               if (personalityList[personality]!) {
@@ -149,25 +152,28 @@ class _RegisterPageState extends State<RegisterPage> {
                               }
                               i++;
                             }
-                            regData['personality'] = personalityValues;
+                            regData['personality'] = '$personalityValues';
                             print('regData : $regData');
                             var response = await sendDogRegInfo(regData);
-                            // if (response['check'] == 'OK') {
-                            //   Navigator.push(
-                            //       context,
-                            //       MaterialPageRoute(
-                            //         builder: (context) => RegisterPage(
-                            //             dogData: response,
-                            //             authType: widget.authType),
-                            //       ));
-                            // } else {
-                            //   ScaffoldMessenger.of(context)
-                            //       .showSnackBar(SnackBar(
-                            //     content: Text(
-                            //         '동물등록 조회에 실패하였습니다.\n동물등록번호와 소유자 성함을 확인해주세요'),
-                            //     duration: Duration(seconds: 4),
-                            //   ));
-                            // }
+                            if (response['check'] == 'success') {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(SnackBar(
+                                content: Text(
+                                    '동물 프로필 정보 전송 완료!\n프로필 이미지를 업로드합니다.'),
+                                duration: Duration(seconds: 4),
+                              ));
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => RegProfilePage(),
+                                  ));
+                            } else {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(SnackBar(
+                                content: Text('에러 발생! 다시 시도해주세요.'),
+                                duration: Duration(seconds: 4),
+                              ));
+                            }
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                               content: Text('올바른 형식을 작성해주세요.'),

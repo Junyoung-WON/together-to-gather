@@ -6,6 +6,7 @@ import 'package:to_gather_together/pages/dog_info_page.dart';
 import 'package:to_gather_together/pages/login_page.dart';
 import 'package:to_gather_together/http/tgt_login.dart';
 import 'package:to_gather_together/pages/main_page.dart';
+import 'package:to_gather_together/pages/reg_profile_page.dart';
 
 // 어플 시작 시 첫 로딩 화면(인트로 화면)
 // 로고, 어플 이름
@@ -57,9 +58,13 @@ class _SplashScreenState extends State<SplashScreen> {
                   builder: ((context) => GetDogInfoPage(
                         authType: authType!,
                       ))));
-        } else {
+        } else if (checkCode == 1) {
           // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
           print("사진 등록이 안된 사용자, 사진 업로드 화면으로 이동합니다.");
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: ((context) => RegProfilePage())));
         }
       }
       // 로그인 실패 시
