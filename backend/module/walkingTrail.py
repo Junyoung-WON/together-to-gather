@@ -69,15 +69,32 @@ def save(map, user_id, coordinatesList):
     sql.update_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), keywords_txt)
 
 # 산책로 추천
+'''
+키워드 별 대표 값 설정
+
+1. 좌표 리스트 평균 - 현재 gps 좌표 거리 측정해서 가까운 순
+2. 키워드 없는 경우 -> 가중치 기준점으로 룰렛 휠 알고리즘
+'''
 @blue_walkingTrail.route('/recommend', methods=['POST'])
 def recommendation():
     json = request.get_json()
+    keywords = json['keywords']
     # 유저 위치에 가까운거 부터 할까? 추천 기준을 어떻게 해야할까
     # coordinatesList = json['']
 
-    recommend = recommendationSystem()
+    recommend = recommendationSystem(','.join(keywords))
     recommend.calculateSimilarity()
-    # print(recommend.findSim(os.path.join('file/walkingTrails', )))
+    results = recommend.findSim()
+    
+    recommended = []
+    for i in range(3):
+        result = []
+        id = results.iloc[i]['id'].split('/')[2].split('.')[0]
+        result.append(int(id))
+        result.append(results.iloc[i]['keywords'])
+        recommended.append(result)
+    
+    return make_response(jsonify(recommended = recommended), 200)
 
 # 산책로 조회
 @blue_walkingTrail.route('/view', methods=['GET'])

@@ -8,14 +8,23 @@ from sklearn.metrics.pairwise import cosine_similarity
 from module import sql
 
 class recommendationSystem():
-    def __init__(self):
-        self.data = self.getData()
+    def __init__(self, keywords):
+        self.data = self.setData(keywords)
 
-    def getData(self):
+    def setData(self, keywords):
         db = sql.db_connector()
+        df = None
         with db.cursor() as cursor:
             query = "SELECT * FROM walkingTrailsInfo"
-            return pd.read_sql_query(query, db)
+            df = pd.read_sql_query(query, db)
+        new_data = {
+            'id' : ['for_recommend'],
+            'keywords' : keywords,
+            'vote_average' : 5.0,
+            'vote_count' : 5.0
+        }
+        new_df = pd.DataFrame(new_data)
+        return pd.concat([df, new_df])
         
     def calculateSimilarity(self):
         # CountVectorizer를 적용하기 위해 공백문자로 word 단위가 구분되는 문자열로 변환.
@@ -44,9 +53,9 @@ class recommendationSystem():
 
         # print(self.data[['id', 'weighted_vote', 'vote_count']].sort_values('weighted_vote', ascending=False)[:10])
 
-    def findSim(self, trail):
+    def findSim(self):
         top_n = 3
-        id_walkingTrail = self.data[self.data['id'] == trail]
+        id_walkingTrail = self.data[self.data['id'] == 'for_recommend']
         walkingTrail_index = id_walkingTrail.index.values
 
         # top_n의 2배에 해당하는 장르 유사성이 높은 인덱스 추출
