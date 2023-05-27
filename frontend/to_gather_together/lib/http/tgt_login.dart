@@ -25,7 +25,7 @@ Future<dynamic> loginWithToken(String tgtAccessToken, String authType) async {
   print(tgtAccessToken);
   var result = {
     'isLogin': false,
-    'isExist': false,
+    'checkCode': 0,
   };
   try {
     print("투개더 토큰으로 투개더 서버 로그인 시도");
@@ -42,14 +42,14 @@ Future<dynamic> loginWithToken(String tgtAccessToken, String authType) async {
       print("투개더 로그인 성공");
       print(response.data);
       result['isLogin'] = true;
-      result['isExist'] = response.data['check'];
+      result['checkCode'] = response.data['check'];
       return result;
     }
     print("투개더 로그인 실패");
     print(response.data);
     return result;
   } catch (error) {
-    print('투개더 로그인 실패');
+    print('투개더 로그인 에러');
     print(error.toString());
     return result;
   }
