@@ -7,6 +7,7 @@ import folium, io, os
 
 from module import sql
 from module.keyword import keyWordModel
+from module.recommendation import recommendationSystem
 
 blue_walkingTrail = Blueprint("walkingTrail", __name__, url_prefix="/walkingTrail")
 
@@ -38,23 +39,22 @@ def register():
         zoom_range = 17
     else:
         zoom_range = 16
-    
 
     map = folium.Map(location=center, zoom_start=zoom_range)
 
-    t = Thread(target=save, args=(map,))
+    t = Thread(target=save, args=(map, coordinatesList, ))
     t.start()
 
     return make_response(jsonify(msg='registering'), 200)
 
-def save(map): # 지도 png 저장 및 키워드 추출
+def save(map, coordinatesList): # 지도 png 저장 및 키워드 추출
     # 지도 png 저장
     img_data = map._to_png(0)
     img = Image.open(io.BytesIO(img_data))
     path = os.path.join(os.getcwd(), "file/walkingTrails")
     count = len(os.listdir(path)) + 1
     img.save(f'{path}/{count}.png')
-    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"))
+    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), str(coordinatesList))
 
     # 키워드 추출
     model = keyWordModel()
