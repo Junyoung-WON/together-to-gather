@@ -26,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
   String? authType = '';
   bool isLogin = false;
   bool isLoginError = false;
-  bool isExist = false;
+  int checkCode = 0;
 
   @override
   void initState() {
@@ -44,33 +44,35 @@ class _SplashScreenState extends State<SplashScreen> {
 
       // 로그인에 성공 시
       if (isLogin) {
-        if(isExist){
+        if (checkCode == 2) {
           // DB에 존재하는 사용자, 자동 로그인 진행
           print("로그인 토큰으로 로그인에 성공하였습니다. 잠시 후 메인페이지로 이동합니다.");
           Navigator.push(
               context, MaterialPageRoute(builder: ((context) => MainPage())));
-        } else {
-          // DB에 없는 새로운 사용자, 회원가입 진행
+        } else if (checkCode == 0) {
+          // DB에는 아직 없는(회원가입 절차 미완) 신규 사용자, 회원가입 진행
           Navigator.push(
               context,
               MaterialPageRoute(
                   builder: ((context) => GetDogInfoPage(
-                        authType: 'kakao',
+                        authType: authType!,
                       ))));
+        } else {
+          // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
+          print("사진 등록이 안된 사용자, 사진 업로드 화면으로 이동합니다.");
         }
       }
       // 로그인 실패 시
       else {
-          // 토큰이 없거나 만료됨, 토큰 발급을 위해 소셜 로그인 진행
-          print("투개더 로그인에 실패하였습니다. 소셜 로그인을 진행합니다.");
-          Navigator.push(
-              context, MaterialPageRoute(builder: ((context) => LoginPage())));
+        // 토큰이 없거나(신규 사용자) 만료됨(기존 사용자), 토큰 발급을 위해 소셜 로그인 진행
+        print("투개더 로그인에 실패하였습니다. 소셜 로그인을 진행합니다.");
+        Navigator.push(
+            context, MaterialPageRoute(builder: ((context) => LoginPage())));
       }
     });
   }
 
   _tgtLogin() async {
-
     // await storage.deleteAll();  //테스트 용 코드
 
     // 투개더 액세스, 리프레시 토큰을 SecureStorage에서 불러옴
@@ -83,37 +85,37 @@ class _SplashScreenState extends State<SplashScreen> {
       // 로그인 페이지로 이동
       setState(() {
         isLogin = false;
-        isExist = false;
+        checkCode = 0;
       });
     }
     // 내부 저장소에 access token이 있는 경우
     else {
-        // 토큰으로 로그인 시도
-        var result = await loginWithToken(accessToken!, authType!);
-        // 로그인 결과에 따라 state 업데이트
-        setState(() {
+      // 토큰으로 로그인 시도
+      var result = await loginWithToken(accessToken!, authType!);
+      // 로그인 결과에 따라 state 업데이트
+      setState(() {
+        isLogin = result['isLogin'];
+        checkCode = result['checkCode'];
+      });
+      if (!isLogin) {
+        // 액세스 토큰 만료, 리프레시 토큰으로 새로운 토큰 받기
+        print("액세스 토큰이 만료, 리프레시 토큰으로 새로운 액세스 토큰 발급");
+        accessToken = await getAccessToken(refreshToken!);
+        if (accessToken!.isNotEmpty) {
+          await storage.write(key: 'access', value: accessToken);
+          result = await loginWithToken(accessToken!, authType!);
+          setState(() {
             isLogin = result['isLogin'];
-            isExist = result['isExist'];
+            checkCode = result['checkCode'];
           });
-        if (!isLogin) {
-          // 액세스 토큰 만료, 리프레시 토큰으로 새로운 토큰 받기
-          print("액세스 토큰이 만료, 리프레시 토큰으로 새로운 액세스 토큰 발급");
-          accessToken = await getAccessToken(refreshToken!);
-          if (accessToken!.isNotEmpty) {
-            await storage.write(key: 'access', value: accessToken);
-            result = await loginWithToken(accessToken!, authType!);
-            setState(() {
-              isLogin = result['isLogin'];
-              isExist = result['isExist'];
-            });
-          }
-          // 리프레시 토큰도 만료, 소셜 로그인 필요
-
-            // print("로그인에 실패하였습니다. 네트워크 문제일 가능성이 높습니다.\n앱이 종료됩니다. 잠시 후 다시 시도해주세요.");
-            // setState(() {
-            //   isLoginError = true;
-            // });
         }
+        // 리프레시 토큰도 만료, 소셜 로그인 필요
+
+        // print("로그인에 실패하였습니다. 네트워크 문제일 가능성이 높습니다.\n앱이 종료됩니다. 잠시 후 다시 시도해주세요.");
+        // setState(() {
+        //   isLoginError = true;
+        // });
+      }
     }
   }
 
