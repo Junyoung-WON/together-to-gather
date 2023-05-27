@@ -20,6 +20,8 @@ blue_walkingTrail = Blueprint("walkingTrail", __name__, url_prefix="/walkingTrai
 '''
 @blue_walkingTrail.route('/register', methods=['POST'])
 def register():
+    # user_id = get_jwt_identity()
+    user_id = 'dummy'
     json = request.get_json()
     coordinatesList = json['coordinatesList']
 
@@ -42,19 +44,19 @@ def register():
 
     map = folium.Map(location=center, zoom_start=zoom_range)
 
-    t = Thread(target=save, args=(map, coordinatesList, ))
+    t = Thread(target=save, args=(map, user_id, coordinatesList, ))
     t.start()
 
     return make_response(jsonify(msg='registering'), 200)
 
-def save(map, coordinatesList): # 지도 png 저장 및 키워드 추출
+def save(map, user_id, coordinatesList): # 지도 png 저장 및 키워드 추출
     # 지도 png 저장
     img_data = map._to_png(0)
     img = Image.open(io.BytesIO(img_data))
     path = os.path.join(os.getcwd(), "file/walkingTrails")
     count = len(os.listdir(path)) + 1
     img.save(f'{path}/{count}.png')
-    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), str(coordinatesList))
+    sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), user_id, str(coordinatesList))
 
     # 키워드 추출
     model = keyWordModel()

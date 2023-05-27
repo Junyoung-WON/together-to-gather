@@ -121,11 +121,11 @@ def regi_user(id,dogRegNo,nickname,authType,profileImage):
         db.commit()
         db.close()
 
-def upload_walkingTrail(path, coordinate_list):
+def upload_walkingTrail(path, user_id, coordinate_list):
     db = db_connector()
     with db.cursor() as cursor:
-        query = "INSERT INTO walkingTrailsInfo (id, keywords, coordinate_list) VALUES (%s, %s, %s)"
-        cursor.execute(query,(path, "", coordinate_list))
+        query = "INSERT INTO walkingTrailsInfo (id, user_id, keywords, coordinate_list) VALUES (%s, %s, %s, %s)"
+        cursor.execute(query,(path, user_id, "", coordinate_list))
         db.commit()
         db.close()
 
