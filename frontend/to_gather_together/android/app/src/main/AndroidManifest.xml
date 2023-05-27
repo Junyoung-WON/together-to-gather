@@ -1,9 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.to_gather_together">
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />  
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.INTERNET" /> 
+    <uses-permission android:name="android.permission.access_background_location"/>
    <application
         android:label="투개더"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
+        <meta-data android:name="com.google.android.geo.API_KEY"
+           android:value="AIzaSyDNJxz_oFqf8dEhVv_DMec2G5rcl39NTzI"/>
         <meta-data
             android:name="com.naver.maps.map.CLIENT_ID"
             android:value="9vu3oikkj1" />
