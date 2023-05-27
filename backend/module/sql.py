@@ -128,3 +128,11 @@ def upload_walkingTrail(path):
         cursor.execute(query,(path, ""))
         db.commit()
         db.close()
+
+def update_walkingTrail(id, keywords):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "UPDATE walkingTrailsInfo SET keywords = %s WHERE id = %s"
+        cursor.execute(query, (keywords, id))
+        db.commit()
+        db.close()

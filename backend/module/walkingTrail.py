@@ -6,6 +6,7 @@ from threading import Thread
 import folium, io, os
 
 from module import sql
+from module.keyword import keyWordModel
 
 blue_walkingTrail = Blueprint("walkingTrail", __name__, url_prefix="/walkingTrail")
 
@@ -56,10 +57,9 @@ def save(map): # 지도 png 저장 및 키워드 추출
     sql.upload_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"))
 
     # 키워드 추출
-    keywords = {(255,255,255):"도로", (249,178,156):"큰도로", (252, 214, 164):"큰도로", (247, 250, 191):"큰도로", (173, 209, 158):"숲",
-                (200, 250, 204):"공원", (170, 224, 203):"운동장", (224, 223, 223):"주거지역", (170, 211, 223):"물", (217, 208, 201):"건물", (255, 255, 229):"학교"}
+    model = keyWordModel()
+    keywords = model.predict(f'{path}/{count}.png')[0]
     
-    '''
-    1. scikit-learn으로 학습시킨 데이터로 키워드 자동 추출 시키기
-    2. 키워드 업데이트하는 sql 구문 만들기
-    ''' 
+    # 키워드 업데이트 sql
+    keywords_txt = ','.join(keywords)
+    sql.update_walkingTrail(os.path.join("file/walkingTrails", f"{count}.png"), keywords_txt)
