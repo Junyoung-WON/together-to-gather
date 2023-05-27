@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/pages/polyline_map.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 
 class MainPage extends StatefulWidget {
@@ -9,9 +10,8 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-
   late TabController controller;
-  
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -24,7 +24,7 @@ class _MainPageState extends State<MainPage> {
                   children: <Widget>[
                     Container(),
                     Container(),
-                    Container(),
+                    PolylineMap(), //walk
                     Container(),
                     Container()
                   ]),
