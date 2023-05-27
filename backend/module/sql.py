@@ -137,7 +137,7 @@ def update_walkingTrail(id, keywords):
         db.commit()
         db.close()
 
-def get_nickname():
+def get_nicknames():
     db = db_connector()
     with db.cursor() as cursor:
         query = "select nickname from user;"
