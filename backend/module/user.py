@@ -26,8 +26,16 @@ def jwt_test():
     print(current_user_id)
     authType = request.headers.get('authType')
     result = sql.check_user(current_user_id,authType)
-    #닉네임 리턴해주기
-    return make_response(jsonify(check=result), 200)
+    if result == True:
+        profilepath = sql.check_profile(current_user_id,authType)
+        if(profilepath[0][0]==''):
+            res = 1
+        else:
+            res = 2
+    else:
+        res = 0
+    nickname = sql.get_nickname(current_user_id,authType)
+    return make_response(jsonify(check=res,nickname=nickname), 200)
 
 # 리프레시 토큰으로 액세스 토큰 재발급
 @blue_user.route('/refresh', methods=['POST'])

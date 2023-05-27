@@ -12,6 +12,7 @@ import requests
 import pprint
 import json
 import os
+import re
 
 app = Flask(__name__)
 app.config['JWT_SECRET_KEY'] = config.jwt_key
@@ -40,13 +41,13 @@ def dogcheck():
         body = json_ob['response']['body']
         if(body =={}):
             res = {
-                'check':'Fail',
+                'check':'fail',
                 'reason':'unregistered'
                 }
             return res
         if(json_ob['response']['body']['item']['aprGbNm']=='미승인'):
             res = {
-                'check':'Fail',
+                'check':'fail',
                 'reason':'unapproved'
                 }
             return res
@@ -59,7 +60,7 @@ def dogcheck():
         
         #sql.input_dog(dogNm,sexNm,kindNm,neuterYn,dogRegNo)
         
-        res = {'check':'OK'}
+        res = {'check':'ok'}
         res['dogRegNo']=dogRegNo
         res['dogNm']=dogNm
         res['sexNm']=sexNm
@@ -77,11 +78,13 @@ def dogcheck():
         timeStamp = int(time.time())
         if(sql.cert_check(tokenKey,dogRegNo)==True):
             return {'check':'certificated'}
+        if(sql.check_dogInfo(dogRegNo)==True):
+            return {'check':'existed dog'}
         sql.cert_add(tokenKey,dogRegNo,True,timeStamp)
 
         return res
     except:
-        return {'check':'Error'}
+        return {'check':'error'}
 
 @app.route('/dogreg',methods=['POST'])
 @jwt_required()
@@ -108,18 +111,32 @@ def dogreg():
         tokenKey = request.headers.get('Authorization')
         if(sql.cert_check(tokenKey,dogRegNo)==False):
             return {'check':'not certification'}
+        if(sql.check_dogInfo(dogRegNo)==True):
+            return {'check':'existed dog'}
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
         id = get_jwt_identity()
         #
-        nickname = dogNm + '0001'
+        exist_nick = sql.get_nickname()
+        nicklist=[]
+        existlist=[]
+        r = re.compile('^('+dogNm+')\d{4}$')
+        for i in exist_nick:
+            if(r.match(i[0])!=None):
+                nicklist.append(i[0])
+        if(nicklist==[]):
+            nickname = dogNm+'0001'
+        else:
+            nicklist.sort(reverse=True)
+            number = str(int(nicklist[0][-4:])+1).zfill(4)
+            nickname = dogNm+number
         # 
-        authType = param['authType']
+        authType = request.headers.get('authType')
         profileImage = ''
         sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
     except:
-        return {'check':'Error'}
+        return {'check':'error'}
 
 @app.route('/profileSet',methods=['POST']) # 로그인 타입(authType) 전달해야 함 ex) kakao,naver
 @jwt_required()
@@ -127,7 +144,7 @@ def profileSet():
     param = request.get_json()
     try:
         f = request.files['file']
-        user_id = param['authType'] +'_'+ get_jwt_identity()
+        user_id = request.headers.get('authType') +'_'+ get_jwt_identity()
         path = './file/profile/'+user_id+'.png'
         f.save(path)
 
@@ -145,9 +162,26 @@ def profileSet():
             return {'check' : 'fail'}
 
     except:
-        return {'check':'Error'}
-    
+        return {'check':'error'}
 
+@app.route('/nicktest',methods=['POST'])
+def nicktest():
+    param = request.get_json()
+    dogNm = param['dogNm']
+    exist_nick = sql.get_nickname()
+    nicklist=[]
+    existlist=[]
+    r = re.compile('^('+dogNm+')\d{4}$')
+    for i in exist_nick:
+        if(r.match(i[0])!=None):
+            nicklist.append(i[0])
+    if(nicklist==[]):
+        nickname = dogNm+'0001'
+    else:
+        nicklist.sort(reverse=True)
+        number = str(int(nicklist[0][-4:])+1).zfill(4)
+        nickname = dogNm+number
+    return make_response(jsonify(nickname=nickname), 200)
 
 @jwt.expired_token_loader
 def expired_token_callback(jwt_header, jwt_payload):
