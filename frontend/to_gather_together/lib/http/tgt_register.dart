@@ -22,7 +22,7 @@ Future<String?> getAuthType() async {
 Future<Dio?> initDio() async {
   String? accessToken = await getTgtToken() as String;
   String? authType = await getAuthType() as String;
-  if (accessToken.isNotEmpty) {
+  if (accessToken.isNotEmpty && authType.isNotEmpty) {
     var options = BaseOptions(
       baseUrl: 'http://211.57.200.6:5000',
       headers: {
@@ -41,9 +41,6 @@ Future<Dio?> initDio() async {
 
 // 동물등록번호와 사용자 정보를 투개더 서버로 보내 반려견 정보를 가져옴
 Future<dynamic> getAnimalInfoReq(String regNo, String ownerName) async {
-  // String serviceKey =
-  //     'YA+ukx3XZMaIWy4wjnEJIdCj94eQtJdQIjz4SO95oT1ScO8eyBJVQIxvZZvBf07rQPMIsVeT1knarShG9t0pTA==';
-
   var dio = await initDio();
 
   var response = await dio!.post('/dogcheck', data: {
@@ -66,3 +63,35 @@ Future<dynamic> getAnimalInfoReq(String regNo, String ownerName) async {
 }
 
 // post, /dogreg
+Future<dynamic> sendDogRegInfo(dynamic regInfo) async {
+  var dio = await initDio();
+
+  var response = await dio!.post(
+    '/dogreg',
+    data: {
+      // 동물 등록 번호
+      'dogRegNo': regInfo['dogRegNo'],
+      // 강아지 이름
+      'dogNm': regInfo['dogRegNo'],
+      // 강아지 성별
+      'sexNm' : regInfo['sexNm'],
+      // 견종
+      'kindNm' : regInfo['kindNm'],
+      // 크기
+      'size' : regInfo['size'],
+      // 나이
+      'age' : regInfo['age'],
+      // 성격 리스트
+      'personality' : regInfo['personality'],
+    }
+  );
+
+  print('status code : ${response.statusCode}');
+  // 동물 등록 조회 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data;
+  }
+  return null;
+}
