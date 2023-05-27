@@ -116,7 +116,7 @@ def dogreg():
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
         id = get_jwt_identity()
         #
-        exist_nick = sql.get_nickname()
+        exist_nick = sql.get_nicknames()
         nicklist=[]
         existlist=[]
         r = re.compile('^('+dogNm+')\d{4}$')
@@ -164,24 +164,6 @@ def profileSet():
     except:
         return {'check':'error'}
 
-@app.route('/nicktest',methods=['POST'])
-def nicktest():
-    param = request.get_json()
-    dogNm = param['dogNm']
-    exist_nick = sql.get_nickname()
-    nicklist=[]
-    existlist=[]
-    r = re.compile('^('+dogNm+')\d{4}$')
-    for i in exist_nick:
-        if(r.match(i[0])!=None):
-            nicklist.append(i[0])
-    if(nicklist==[]):
-        nickname = dogNm+'0001'
-    else:
-        nicklist.sort(reverse=True)
-        number = str(int(nicklist[0][-4:])+1).zfill(4)
-        nickname = dogNm+number
-    return make_response(jsonify(nickname=nickname), 200)
 
 @jwt.expired_token_loader
 def expired_token_callback(jwt_header, jwt_payload):
