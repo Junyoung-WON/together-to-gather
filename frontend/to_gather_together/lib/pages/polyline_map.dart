@@ -4,6 +4,22 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:geolocator/geolocator.dart';
 import 'package:to_gather_together/http/http.dart';
+import 'package:to_gather_together/widgets/custom_button.dart';
+
+List<List<double>> coordinates = [
+  [35.8389002, 128.7519774],
+  [35.8388531, 128.7519054],
+  [35.8388555, 128.7518975],
+  [35.8388598, 128.7518993],
+  [35.8388585, 128.7518928],
+  [35.8388585, 128.7518927],
+  [35.838852, 128.7518107],
+  [35.8389249, 128.7519999]
+];
+
+List<LatLng> suggestionMap = coordinates
+    .map((coordinate) => LatLng(coordinate[0], coordinate[1]))
+    .toList();
 
 class PolylineMap extends StatefulWidget {
   const PolylineMap({Key? key}) : super(key: key);
@@ -13,7 +29,6 @@ class PolylineMap extends StatefulWidget {
 }
 
 class PolylineMapState extends State<PolylineMap> {
-  // 지도 및 위치를 처리하는 데 필요한 변수들입니다.
   GoogleMapController? _controller;
   StreamSubscription<Position>? _positionStreamSubscription;
   String? _mapStyle;
@@ -21,14 +36,12 @@ class PolylineMapState extends State<PolylineMap> {
   double? _currentLongitude;
   List<Map<String, dynamic>> locations = [];
   Set<Polyline> _polylines = {};
-  bool _isWalking = false; // polyline 그리기를 시작할 때를 제어하는 변수
+  bool _isWalking = false;
 
-  // 파일에서 맵 스타일을 로드하는 함수입니다.
   Future<void> _loadMapStyles() async {
     _mapStyle = await rootBundle.loadString('assets/map_styles.txt');
   }
 
-  // 현재 위치를 얻고 업데이트하는 함수입니다.
   void getLocation() async {
     LocationPermission permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.always ||
@@ -48,7 +61,6 @@ class PolylineMapState extends State<PolylineMap> {
     }
   }
 
-  // 위치 업데이트를 수신하도록 설정하는 함수입니다.
   void _toggleListening() {
     if (_positionStreamSubscription == null) {
       final positionStream = Geolocator.getPositionStream();
@@ -61,7 +73,6 @@ class PolylineMapState extends State<PolylineMap> {
           _currentLatitude = position.latitude;
           _currentLongitude = position.longitude;
 
-          // 사용자가 걷기 시작하면 위치를 저장하고 polyline을 그립니다.
           if (_isWalking) {
             locations.add({
               'latitude': position.latitude,
@@ -71,7 +82,6 @@ class PolylineMapState extends State<PolylineMap> {
             _addPolyline();
           }
 
-          // 카메라를 새 위치로 이동합니다.
           _controller?.animateCamera(
             CameraUpdate.newCameraPosition(
               CameraPosition(
@@ -88,7 +98,6 @@ class PolylineMapState extends State<PolylineMap> {
     }
   }
 
-  // 지도에 polyline을 그리는 함수입니다.
   void _addPolyline() {
     List<LatLng> polylineCoordinates = locations
         .map((location) => LatLng(location['latitude'], location['longitude']))
@@ -104,7 +113,19 @@ class PolylineMapState extends State<PolylineMap> {
     });
   }
 
-  // 초기화시 맵 스타일을 로드하고 현재 위치를 얻으며 위치 업데이트를 수신합니다.
+  // This function draws a suggested polyline on the map.
+  void _addSuggestedPolyline() {
+    Polyline polyline = Polyline(
+      polylineId: PolylineId("suggestedPoly"),
+      color: Colors.orange, // Changed color to orange
+      points: suggestionMap, // Changed to use suggestionMap
+    );
+
+    setState(() {
+      _polylines.add(polyline);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -113,20 +134,75 @@ class PolylineMapState extends State<PolylineMap> {
     _toggleListening();
   }
 
-  // 위젯이 해제될 때 위치 업데이트 수신을 취소합니다.
   @override
   void dispose() {
     super.dispose();
     _positionStreamSubscription?.cancel();
   }
 
-  // 위젯 트리를 구성하는 함수입니다.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: Colors.white,
+        actions: <Widget>[
+          TextButton(
+            onPressed: () {
+              print("Recommended trails button pressed");
+              _addSuggestedPolyline();
+            },
+            child: Text(
+              'Recommendations for trails',
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('추천경로'),
+                  content: Column(
+                    children: [
+                      SizedBox(height: 40),
+                      CustomButton(
+                        onPressed: () {
+                          print("Button pressed");
+                        },
+                        text: 'Pupton',
+                      ),
+                      SizedBox(height: 40),
+                      CustomButton(
+                        onPressed: () {
+                          print("Button pressed");
+                        },
+                        text: 'Pupton',
+                      ),
+                      SizedBox(height: 40),
+                      CustomButton(
+                        onPressed: () {
+                          print("Button pressed");
+                        },
+                        text: 'Pupton',
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, 'Close'),
+                      child: Text('Close'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            child: Text(
+              'Recommend',
+              style: TextStyle(color: Colors.black),
+            ),
+          ),
+        ],
       ),
       body: GoogleMap(
         initialCameraPosition: CameraPosition(
@@ -150,27 +226,28 @@ class PolylineMapState extends State<PolylineMap> {
         child: SizedBox(
           child: FloatingActionButton.extended(
             onPressed: () {
+              if (_isWalking) {
+                _addSuggestedPolyline();
+              }
               setState(() {
                 _isWalking = !_isWalking;
-
-                // If the walk ends, print out the locations.
                 if (!_isWalking) {
                   print('The walk has ended. The saved locations are:');
                   for (var location in locations) {
                     print(
                         'Latitude: ${location['latitude']}, Longitude: ${location['longitude']}');
                   }
-
-                  print("@@@@@@@@@@여기까지가 저장된 기록@@@@@@@@@@@@@@@@@@");
-
+                  print(
+                      "@@@@@@@@@@Records saved up to this point@@@@@@@@@@@@@@@@@");
                   sendLocations(locations);
-
                   locations.clear();
-                  print("@@@@@@@@@@@@@@location 초기화 성공@@@@@@@@@@@");
+                  print(
+                      "@@@@@@@@@@@@@@location initialization successful@@@@@@@@@@@");
+                  _polylines.clear();
                 }
               });
             },
-            label: Text(_isWalking ? '산책 종료' : '산책 시작'),
+            label: Text(_isWalking ? 'End of walk' : 'Start of walk'),
             icon: Icon(Icons.directions_walk),
           ),
         ),
