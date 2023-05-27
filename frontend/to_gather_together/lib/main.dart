@@ -21,7 +21,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: '투개더',
       // home: GetDogInfoPage(),
-      home: RegisterPage(),
+      // home: RegisterPage(),
       // home: SplashScreen(),
     );
   }
