@@ -122,22 +122,6 @@ def regi_user(id,dogRegNo,nickname,authType,profileImage):
         db.commit()
         db.close()
 
-def upload_walkingTrail(path, user_id, coordinate_list):
-    db = db_connector()
-    with db.cursor() as cursor:
-        query = "INSERT INTO walkingTrailsInfo (id, user_id, keywords, coordinate_list) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query,(path, user_id, "", coordinate_list))
-        db.commit()
-        db.close()
-
-def update_walkingTrail(id, keywords):
-    db = db_connector()
-    with db.cursor() as cursor:
-        query = "UPDATE walkingTrailsInfo SET keywords = %s WHERE id = %s"
-        cursor.execute(query, (keywords, id))
-        db.commit()
-        db.close()
-
 def get_nicknames():
     db = db_connector()
     with db.cursor() as cursor:
@@ -186,6 +170,30 @@ def check_profile(id,authType):
         db.commit()
         db.close()
         return result
+    
+def upload_walkingTrail(path, user_id, coordinate_list):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "INSERT INTO walkingTrailsInfo (id, user_id, keywords, coordinate_list) VALUES (%s, %s, %s, %s)"
+        cursor.execute(query,(path, user_id, "", coordinate_list))
+        db.commit()
+        db.close()
+
+def update_walkingTrail(id, keywords):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "UPDATE walkingTrailsInfo SET keywords = %s WHERE id = %s"
+        cursor.execute(query, (keywords, id))
+        db.commit()
+        db.close()
+
+def get_walkingTrails():
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "SELECT id, keywords, coordinate_list FROM walkingTrailsInfo"
+        cursor.execute(query)
+        result = cursor.fetchall()
+        return result
 
 def get_walkingTrail_list(id):
     db = db_connector()
@@ -196,3 +204,20 @@ def get_walkingTrail_list(id):
             return eval(cursor.fetchall()[0][0])
         except:
             return []
+
+def update_walkingTrail_vote(id, vote):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "SELECT vote_average, vote_count FROM walkingTrailsInfo WHERE id = %s"
+        cursor.execute(query, (id))
+        result = cursor.fetchall()[0]
+        vote_average = result[0]
+        vote_count = result[1]
+        
+        vote_average = round((vote_average * vote_count + vote) / (vote_count + 1), 2)
+        vote_count += 1
+
+        query = "UPDATE walkingTrailsInfo SET vote_average = %s, vote_count = %s WHERE id = %s"
+        cursor.execute(query, (vote_average, vote_count, id))
+        db.commit()
+        db.close()
