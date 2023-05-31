@@ -8,8 +8,19 @@ class CommunityPage extends StatefulWidget {
 }
 
 class _CommunityPageState extends State<CommunityPage> {
-  final List<String> _titleList = ['첫번째 글입니다.', '두번째 글입니다.', '세번째 글입니다.'];
-  final List<String> _contentsList = ['안녕하세요?', '게시글 내용입니다.', '커뮤니티 테스트 중입니다.'];
+  final List<String> _titleList = [
+    '첫번째 글입니다.', '두번째 글입니다.',
+    '세번째 글입니다.', '네번째 글입니다.',
+    '다섯번째 글입니다.', '여섯번째 글입니다.',
+    '일곱번째 글입니다.', '여덟번째 글입니다.',
+    '아홉번째 글입니다.', '열번째 글입니다.',
+    ];
+  final List<String> _contentsList = [
+    '안녕하세요?', '게시글 내용입니다.',
+    '커뮤니티 페이지', '테스트 중입니다.',
+    '오늘 점심은', '뭐가 좋을까요?',
+    '가성비 갑인', '김파사가 좋겠어요.',
+    ];
   int _contentCount = 0;
 
   @override
@@ -33,20 +44,37 @@ class _CommunityPageState extends State<CommunityPage> {
             ),
             height: 80,
             child: Center(
-              child: Text('커뮤니티'),
+              child: Text(
+                '커뮤니티',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              child: ListView.builder(
-                itemCount: _contentCount,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    title: Text(_titleList[index]),
-                    subtitle: Text(_contentsList[index]),
-                  );
-                },
-              ),
+            child: ListView.separated(
+              separatorBuilder: (context, index) {
+                return Divider(
+                  height: 1,
+                  thickness: 1.5,
+                  indent: 10,
+                  endIndent: 10,
+                );
+              },
+              itemCount: _contentCount,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  title: Text(_titleList[index]),
+                  subtitle: Text(_contentsList[index]),
+                  onTap: () {
+                    // 클릭 시 해당 게시글 페이지로 이동
+                    // Navigator.push(context, MaterialPageRoute(builder: ((context) => ContentPage(index))));
+
+                  },
+                );
+              },
             ),
           ),
         ],
