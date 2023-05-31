@@ -102,7 +102,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
                       // 이미지의 값을 이미지의 경로로 변경
                       dynamic sendData = selectImage!.path;
                       // 데이터를 서버로 보내기 위해 FormData 형식으로 변경
-                      // 'file'는 서버에서 요구하는 key값
+                      // 'file'은 서버에서 요구하는 key값
                       var formData = FormData.fromMap(
                           {'file': await MultipartFile.fromFile(sendData)});
                       var response = await sendProfileImage(formData);
@@ -117,6 +117,18 @@ class _RegProfilePageState extends State<RegProfilePage> {
                                     MaterialPageRoute(
                                       builder: (context) => MainPage(),
                                     ));
+                      } else if(response['check'] == 'fail') {
+                        // 이미지 업로드 실패
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text('회원가입이 거부되었습니다.\n다른 강아지 사진을 선택해주세요.'),
+                          duration: Duration(seconds: 4),
+                        ));
+                      } else {
+                        // error
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text('오류가 발생하였습니다.\n잠시 후 다시 시도해주세요.'),
+                          duration: Duration(seconds: 4),
+                        ));
                       }
                     } else {
                       // 이미지 파일이 없음
