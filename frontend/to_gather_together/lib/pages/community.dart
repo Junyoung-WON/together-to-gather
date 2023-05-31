@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/pages/content_page.dart';
 
 class CommunityPage extends StatefulWidget {
   const CommunityPage({super.key});
@@ -9,19 +10,29 @@ class CommunityPage extends StatefulWidget {
 
 class _CommunityPageState extends State<CommunityPage> {
   final List<String> _titleList = [
-    '첫번째 글입니다.', '두번째 글입니다.',
-    '세번째 글입니다.', '네번째 글입니다.',
-    '다섯번째 글입니다.', '여섯번째 글입니다.',
-    '일곱번째 글입니다.', '여덟번째 글입니다.',
-    '아홉번째 글입니다.', '열번째 글입니다.',
-    ];
+    '첫번째 글입니다.',
+    '두번째 글입니다.',
+    '세번째 글입니다.',
+    '네번째 글입니다.',
+    '다섯번째 글입니다.',
+    '여섯번째 글입니다.',
+    '일곱번째 글입니다.',
+    '여덟번째 글입니다.',
+    '아홉번째 글입니다.',
+    '열번째 글입니다.',
+  ];
   final List<String> _contentsList = [
-    '안녕하세요?', '게시글 내용입니다.',
-    '커뮤니티 페이지', '테스트 중입니다.',
-    '오늘 점심은', '뭐가 좋을까요?',
-    '가성비 갑인', '김파사가 좋겠어요.',
-    '저는 돈가스 김밥과', '라면을 먹을래요.',
-    ];
+    '안녕하세요?',
+    '게시글 내용입니다.',
+    '커뮤니티 페이지',
+    '테스트 중입니다.',
+    '오늘 점심은',
+    '뭐가 좋을까요?',
+    '가성비 갑인',
+    '김파사가 좋겠어요.',
+    '저는 돈가스 김밥과',
+    '라면을 먹을래요.',
+  ];
   int _contentCount = 0;
 
   @override
@@ -34,26 +45,42 @@ class _CommunityPageState extends State<CommunityPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(onPressed: () {}, icon: Icon(Icons.search)),
+          // Icon(Icons.search)
+        ],
+        title: Text(
+          '커뮤니티',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        foregroundColor: Colors.black,
+        backgroundColor: Colors.white,
+      ),
       body: Column(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(
-                bottom: BorderSide(width: 2, color: Colors.black45),
-              ),
-            ),
-            height: 80,
-            child: Center(
-              child: Text(
-                '커뮤니티',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
+          // Container(
+          //   decoration: BoxDecoration(
+          //     color: Colors.white,
+          //     border: Border(
+          //       bottom: BorderSide(width: 2, color: Colors.black45),
+          //     ),
+          //   ),
+          //   height: 80,
+          //   child: Center(
+          //     child: Text(
+          //       '커뮤니티',
+          //       style: TextStyle(
+          //         fontSize: 24,
+          //         fontWeight: FontWeight.bold,
+          //       ),
+          //     ),
+          //   ),
+          // ),
           Expanded(
             child: ListView.separated(
               separatorBuilder: (context, index) {
@@ -71,7 +98,7 @@ class _CommunityPageState extends State<CommunityPage> {
                   subtitle: Text(_contentsList[index]),
                   onTap: () {
                     // 클릭 시 해당 게시글 페이지로 이동
-                    // Navigator.push(context, MaterialPageRoute(builder: ((context) => ContentPage(index))));
+                    Navigator.push(context, MaterialPageRoute(builder: ((context) => ContentPage(contentId:index))));
                   },
                 );
               },
@@ -79,6 +106,10 @@ class _CommunityPageState extends State<CommunityPage> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        child: Icon(Icons.edit),
+        ),
     );
   }
 }
