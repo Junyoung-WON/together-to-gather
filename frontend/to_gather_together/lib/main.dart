@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
+import 'package:to_gather_together/pages/community.dart';
 import 'package:to_gather_together/pages/dog_info_page.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import 'package:to_gather_together/pages/reg_profile_page.dart';
@@ -28,7 +29,8 @@ class MyApp extends StatelessWidget {
       // home: GetDogInfoPage(),
       // home: RegisterPage(),
       // home: RegProfilePage(),
-      home: SplashScreen(),
+      home: CommunityPage(),
+      // home: SplashScreen(),
     );
   }
 }
