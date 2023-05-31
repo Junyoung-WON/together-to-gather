@@ -28,7 +28,7 @@ class MyApp extends StatelessWidget {
       // home: GetDogInfoPage(),
       // home: RegisterPage(),
       // home: RegProfilePage(),
-      home: CommunityPage(),
+      home: MainPage(),
       // home: SplashScreen(),
     );
   }

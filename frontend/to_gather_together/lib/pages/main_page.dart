@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/pages/community.dart';
 import 'package:to_gather_together/pages/polyline_map.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 
@@ -22,7 +23,7 @@ class _MainPageState extends State<MainPage> {
               body: TabBarView(
                   physics: NeverScrollableScrollPhysics(),
                   children: <Widget>[
-                    Container(),
+                    CommunityPage(),
                     Container(),
                     PolylineMap(), //walk
                     Container(),
