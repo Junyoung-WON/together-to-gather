@@ -204,3 +204,20 @@ def get_walkingTrail_list(id):
             return eval(cursor.fetchall()[0][0])
         except:
             return []
+
+def update_walkingTrail_vote(id, vote):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "SELECT vote_average, vote_count FROM walkingTrailsInfo WHERE id = %s"
+        cursor.execute(query, (id))
+        result = cursor.fetchall()[0]
+        vote_average = result[0]
+        vote_count = result[1]
+        
+        vote_average = round((vote_average * vote_count + vote) / (vote_count + 1), 2)
+        vote_count += 1
+
+        query = "UPDATE walkingTrailsInfo SET vote_average = %s, vote_count = %s WHERE id = %s"
+        cursor.execute(query, (vote_average, vote_count, id))
+        db.commit()
+        db.close()

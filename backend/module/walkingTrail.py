@@ -207,3 +207,16 @@ def get_directions(latitude, longitude, near_lat, near_long):
     
     reversed_coordinates = coordinates[::-1]
     return coordinates + reversed_coordinates
+
+# 산책로 평점
+@blue_walkingTrail.route('/eval', methods=['POST'])
+def eval():
+    json = request.get_json()
+    trailId = json['trailId']
+    vote = json['vote']
+
+    id = os.path.join("file/walkingTrails", f"{trailId}.png")
+
+    sql.update_walkingTrail_vote(id, vote)
+
+    return make_response(jsonify(msg = "voted"), 200)
