@@ -3,6 +3,9 @@ from flask_jwt_extended import create_access_token, create_refresh_token, jwt_re
 from werkzeug.security import generate_password_hash, check_password_hash
 from PIL import Image
 from threading import Thread
+from scipy.spatial import distance
+import pandas as pd
+import numpy as np
 import folium, io, os, math, requests, json
 
 from module import sql
@@ -79,12 +82,17 @@ def save(map, user_id, coordinatesList):
 def recommendation():
     json = request.get_json()
     keywords = json['keywords']
-    # 유저 위치에 가까운거 부터 할까? 추천 기준을 어떻게 해야할까
-    # coordinatesList = json['']
 
-    recommend = recommendationSystem(','.join(keywords))
-    recommend.calculateSimilarity()
-    results = recommend.findSim()
+    if keywords == []:
+        print("nonekeywords activated")
+        latitude = json['latitude']
+        longitude = json['longitude']
+        results = nonekeywords(latitude, longitude)
+    else:
+        print("recommend activated")
+        recommend = recommendationSystem(','.join(keywords))
+        recommend.calculateSimilarity()
+        results = recommend.findSim()
     
     recommended = []
     for i in range(3):
@@ -95,6 +103,34 @@ def recommendation():
         recommended.append(result)
     
     return make_response(jsonify(recommended = recommended), 200)
+
+# 키워드 없는 경우 산책로 추천
+def nonekeywords(x, y):
+    df = pd.DataFrame(sql.get_walkingTrails(), columns=['id', 'keywords', 'coordinate_list'])
+
+    def calculate_average_x(row):
+        coordinate_list = eval(row[2])
+        x_coords = [coord[0] for coord in coordinate_list]
+        return np.mean(x_coords)
+
+    def calculate_average_y(row):
+        coordinate_list = eval(row[2])
+        y_coords = [coord[1] for coord in coordinate_list]
+        return np.mean(y_coords)
+    
+    df['average_x'] = df.apply(calculate_average_x, axis=1)
+    df['average_y'] = df.apply(calculate_average_y, axis=1)
+
+    def find_closest_ids(df, x, y, num_closest=3):
+        # Calculate Euclidean distance to the given point for each row
+        df['distance'] = df.apply(lambda row: distance.euclidean([x, y], [row['average_x'], row['average_y']]), axis=1)
+        
+        # Sort by distance and return the ids of the closest points
+        closest_ids = df.nsmallest(num_closest, 'distance')[['id', 'keywords']]
+
+        return closest_ids
+    
+    return find_closest_ids(df, x, y)
 
 # 산책로 조회
 @blue_walkingTrail.route('/view', methods=['GET'])

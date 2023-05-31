@@ -122,22 +122,6 @@ def regi_user(id,dogRegNo,nickname,authType,profileImage):
         db.commit()
         db.close()
 
-def upload_walkingTrail(path, user_id, coordinate_list):
-    db = db_connector()
-    with db.cursor() as cursor:
-        query = "INSERT INTO walkingTrailsInfo (id, user_id, keywords, coordinate_list) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query,(path, user_id, "", coordinate_list))
-        db.commit()
-        db.close()
-
-def update_walkingTrail(id, keywords):
-    db = db_connector()
-    with db.cursor() as cursor:
-        query = "UPDATE walkingTrailsInfo SET keywords = %s WHERE id = %s"
-        cursor.execute(query, (keywords, id))
-        db.commit()
-        db.close()
-
 def get_nicknames():
     db = db_connector()
     with db.cursor() as cursor:
@@ -185,6 +169,30 @@ def check_profile(id,authType):
         result = cursor.fetchone()
         db.commit()
         db.close()
+        return result
+    
+def upload_walkingTrail(path, user_id, coordinate_list):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "INSERT INTO walkingTrailsInfo (id, user_id, keywords, coordinate_list) VALUES (%s, %s, %s, %s)"
+        cursor.execute(query,(path, user_id, "", coordinate_list))
+        db.commit()
+        db.close()
+
+def update_walkingTrail(id, keywords):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "UPDATE walkingTrailsInfo SET keywords = %s WHERE id = %s"
+        cursor.execute(query, (keywords, id))
+        db.commit()
+        db.close()
+
+def get_walkingTrails():
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "SELECT id, keywords, coordinate_list FROM walkingTrailsInfo"
+        cursor.execute(query)
+        result = cursor.fetchall()
         return result
 
 def get_walkingTrail_list(id):
