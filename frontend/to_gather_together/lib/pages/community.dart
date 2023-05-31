@@ -20,6 +20,7 @@ class _CommunityPageState extends State<CommunityPage> {
     '커뮤니티 페이지', '테스트 중입니다.',
     '오늘 점심은', '뭐가 좋을까요?',
     '가성비 갑인', '김파사가 좋겠어요.',
+    '저는 돈가스 김밥과', '라면을 먹을래요.',
     ];
   int _contentCount = 0;
 
