@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:geolocator/geolocator.dart';
 import 'package:to_gather_together/http/http.dart';
+import 'package:to_gather_together/widgets/checkbox_list.dart';
 import 'package:to_gather_together/widgets/custom_button.dart';
 
 List<List<double>> coordinates = [
@@ -32,14 +33,39 @@ class PolylineMapState extends State<PolylineMap> {
   GoogleMapController? _controller;
   StreamSubscription<Position>? _positionStreamSubscription;
   String? _mapStyle;
-  double? _currentLatitude;
-  double? _currentLongitude;
   List<Map<String, dynamic>> locations = [];
   Set<Polyline> _polylines = {};
   bool _isWalking = false;
+  List<Map<String, dynamic>> mylocation = [];
+  Map<String, bool> keywordList = {
+    '도로': false,
+    '큰도로': false,
+    '숲': false,
+    '공원': false,
+    '운동장': false,
+    '주거지역': false,
+    '물': false,
+    '건물': false,
+    '학교': false,
+  };
+  List<String> keywords = [];
+  List<String> trailIdList = [];
 
   Future<void> _loadMapStyles() async {
     _mapStyle = await rootBundle.loadString('assets/map_styles.txt');
+  }
+
+  Future<void> getCurrentLocation() async {
+    LocationPermission permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse) {
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
+      mylocation.add({
+        'latitude': position.latitude,
+        'longitude': position.longitude,
+      });
+    }
   }
 
   void getLocation() async {
@@ -70,9 +96,6 @@ class PolylineMapState extends State<PolylineMap> {
       }).listen((position) {
         print(position);
         setState(() {
-          _currentLatitude = position.latitude;
-          _currentLongitude = position.longitude;
-
           if (_isWalking) {
             locations.add({
               'latitude': position.latitude,
@@ -149,11 +172,43 @@ class PolylineMapState extends State<PolylineMap> {
         actions: <Widget>[
           TextButton(
             onPressed: () {
-              print("Recommended trails button pressed");
-              _addSuggestedPolyline();
+              showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                        title: Text('키워드 선택'),
+                        content: SizedBox(
+                          height: 250,
+                          child: SingleChildScrollView(
+                            child: CheckboxList(
+                              initialKeywords: keywordList,
+                              onSelectedKeywordsChange: (selectedKeywords) {
+                                keywords = selectedKeywords;
+                              },
+                            ),
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () async {
+                              keywords = [];
+                              for (var key in keywordList.keys) {
+                                if (keywordList[key]!) {
+                                  keywords.add(key);
+                                }
+                              }
+                              sendKeyword(keywords);
+                            },
+                            child: Text('확인'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, '닫기'),
+                            child: Text('닫기'),
+                          ),
+                        ],
+                      ));
             },
             child: Text(
-              'Recommendations for trails',
+              '산책 키워드 선택',
               style: TextStyle(color: Colors.black),
             ),
           ),
@@ -167,8 +222,10 @@ class PolylineMapState extends State<PolylineMap> {
                     children: [
                       SizedBox(height: 40),
                       CustomButton(
-                        onPressed: () {
+                        onPressed: () async {
                           print("Button pressed");
+                          await getCurrentLocation();
+                          viewRecommendedTrail("10", mylocation);
                         },
                         text: 'Pupton',
                       ),
@@ -198,7 +255,7 @@ class PolylineMapState extends State<PolylineMap> {
               );
             },
             child: Text(
-              'Recommend',
+              '산책로 추천',
               style: TextStyle(color: Colors.black),
             ),
           ),
@@ -247,7 +304,7 @@ class PolylineMapState extends State<PolylineMap> {
                 }
               });
             },
-            label: Text(_isWalking ? 'End of walk' : 'Start of walk'),
+            label: Text(_isWalking ? '산책 종료' : '산책 시작'),
             icon: Icon(Icons.directions_walk),
           ),
         ),

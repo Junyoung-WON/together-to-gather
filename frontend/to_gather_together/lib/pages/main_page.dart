@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/pages/polyline_map.dart';
+import 'package:to_gather_together/pages/walkTogether.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 
 class MainPage extends StatefulWidget {
