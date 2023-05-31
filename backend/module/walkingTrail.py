@@ -6,7 +6,7 @@ from threading import Thread
 from scipy.spatial import distance
 import pandas as pd
 import numpy as np
-import folium, io, os, math, requests, json
+import folium, io, os, math, requests, json, ast
 
 from module import sql
 from module import config
@@ -109,12 +109,12 @@ def nonekeywords(x, y):
     df = pd.DataFrame(sql.get_walkingTrails(), columns=['id', 'keywords', 'coordinate_list'])
 
     def calculate_average_x(row):
-        coordinate_list = float(row[2])
+        coordinate_list = ast.literal_eval(row[2])
         x_coords = [coord[0] for coord in coordinate_list]
         return np.mean(x_coords)
 
     def calculate_average_y(row):
-        coordinate_list = float(row[2])
+        coordinate_list = ast.literal_eval(row[2])
         y_coords = [coord[1] for coord in coordinate_list]
         return np.mean(y_coords)
     
