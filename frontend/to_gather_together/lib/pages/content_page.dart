@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class ContentPage extends StatefulWidget {
-  const ContentPage({Key? key, required this.contentIdx}) : super(key: key);
+  const ContentPage({Key? key, required this.contentId}) : super(key: key);
 
-  final int contentIdx;
+  final int contentId;
 
   @override
   State<ContentPage> createState() => _ContentPageState();
@@ -31,41 +31,67 @@ class _ContentPageState extends State<ContentPage> {
     '뭐가 좋을까요?',
     '가성비 갑인',
     '김파사가 좋겠어요.',
+    '저는 돈가스 김밥과',
+    '라면을 먹을래요.',
   ];
-  int _contentCount = 0;
+  String userNickname = "호두_1225";
+  String regDate = "6월 1일";
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    _contentCount = _titleList.length;
+    // _contentCount = _titleList.length;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titleList[widget.contentIdx]),
+        title: Text(_titleList[widget.contentId]),
+        foregroundColor: Colors.black,
         backgroundColor: Colors.white,
-        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.0),
-              child: Center(
-                child: Text(
-                  _titleList[widget.contentIdx],
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold
-                  ),
-                ),
-              ),
-            ),
-            
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16.0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.account_circle,
+                        size: 35,
+                        ),
+                      SizedBox(width: 10,),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            userNickname,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold
+                            ),
+                            ),
+                          Text(regDate),
+                        ],
+                      )
+                    ],
+                  )),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                    child: Text(
+                      _contentsList[widget.contentId],
+                      textAlign: TextAlign.start,
+                    ),
+                    )
+            ],
+          ),
         ),
       ),
     );
