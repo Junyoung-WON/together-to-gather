@@ -6,7 +6,7 @@ from threading import Thread
 from scipy.spatial import distance
 import pandas as pd
 import numpy as np
-import folium, io, os, math, requests, json
+import folium, io, os, math, requests, json, ast
 
 from module import sql
 from module import config
@@ -109,12 +109,12 @@ def nonekeywords(x, y):
     df = pd.DataFrame(sql.get_walkingTrails(), columns=['id', 'keywords', 'coordinate_list'])
 
     def calculate_average_x(row):
-        coordinate_list = eval(row[2])
+        coordinate_list = ast.literal_eval(row[2])
         x_coords = [coord[0] for coord in coordinate_list]
         return np.mean(x_coords)
 
     def calculate_average_y(row):
-        coordinate_list = eval(row[2])
+        coordinate_list = ast.literal_eval(row[2])
         y_coords = [coord[1] for coord in coordinate_list]
         return np.mean(y_coords)
     
@@ -136,9 +136,9 @@ def nonekeywords(x, y):
 @blue_walkingTrail.route('/view', methods=['GET'])
 def view():
     trailId = request.args.get('trailId')
-    latitude = eval(request.args.get('latitude')) # 위도
-    longitude = eval(request.args.get('longitude')) # 경도
-    
+    latitude = float(request.args.get('latitude')) # 위도
+    longitude = float(request.args.get('longitude')) # 경도
+
     coordinateList = sql.get_walkingTrail_list(os.path.join("file/walkingTrails", f"{trailId}.png"))
     near_idx = findNearestCoordinate(latitude, longitude, coordinateList)
     near_lat = coordinateList[near_idx][0]
