@@ -71,7 +71,6 @@ class _CommunityPageState extends State<CommunityPage> {
                   onTap: () {
                     // 클릭 시 해당 게시글 페이지로 이동
                     // Navigator.push(context, MaterialPageRoute(builder: ((context) => ContentPage(index))));
-
                   },
                 );
               },
