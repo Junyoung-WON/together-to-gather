@@ -141,16 +141,31 @@ Future<dynamic> sendLocations(dynamic locations) async {
   return null;
 }
 
-// 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude)
+// 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude) 이걸 맵에 표시
 Future<dynamic> viewRecommendedTrail(String trailId, dynamic myLocation) async {
   var dio = testDioReturn();
-
+  print("$trailId : $myLocation");
   var response = await dio.get('/walkingTrail/view', queryParameters: {
     "trailId": trailId,
     "latitude": myLocation['latitude'],
     "longitude": myLocation['longitude'],
   });
 
+  print('status code : ${response.statusCode}');
+  // 전송 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['coordinate_list'];
+  }
+  return null;
+}
+
+// 사용자가 요구하는 산책로 추천 키워드를 서버로 전송하는 http
+Future<dynamic> sendKeyword(dynamic keywords) async {
+  var dio = testDioReturn();
+  var response =
+      await dio.post('/walkingTrail/recommend', data: {"keywords": keywords});
   print('status code : ${response.statusCode}');
   // 전송 성공 시
   if (response.statusCode == 200) {
