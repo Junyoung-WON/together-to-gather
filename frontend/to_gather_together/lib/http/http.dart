@@ -142,30 +142,56 @@ Future<dynamic> sendLocations(dynamic locations) async {
 }
 
 // 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude) 이걸 맵에 표시
-Future<dynamic> viewRecommendedTrail(String trailId, dynamic myLocation) async {
+Future<dynamic> viewRecommendedTrail(String trail, dynamic myLocation) async {
   var dio = testDioReturn();
+  var trailId = int.parse(trail);
+  var latitude = (myLocation[0]['latitude']);
+  var longitude = (myLocation[0]['longitude']);
   print("$trailId : $myLocation");
   var response = await dio.get('/walkingTrail/view', queryParameters: {
     "trailId": trailId,
-    "latitude": myLocation['latitude'],
-    "longitude": myLocation['longitude'],
+    "latitude": latitude,
+    "longitude": longitude,
   });
 
   print('status code : ${response.statusCode}');
   // 전송 성공 시
   if (response.statusCode == 200) {
     var data = response.data;
+    print("@@@@@@@@@@@@@@이게 데이터 온거임@@@@@@@@@@@@@@@");
     print('response.data : $data');
-    return data['coordinate_list'];
+    return data['coordinateList'];
   }
   return null;
 }
 
 // 사용자가 요구하는 산책로 추천 키워드를 서버로 전송하는 http
-Future<dynamic> sendKeyword(dynamic keywords) async {
+Future<dynamic> sendKeyword(
+    dynamic keywords, dynamic myLocation, Function processResponseData) async {
   var dio = testDioReturn();
-  var response =
-      await dio.post('/walkingTrail/recommend', data: {"keywords": keywords});
+  var latitude = (myLocation[0]['latitude']);
+  var longitude = (myLocation[0]['longitude']);
+  var response = await dio.post('/walkingTrail/recommend', data: {
+    "keywords": keywords,
+    "latitude": latitude,
+    "longitude": longitude
+  });
+  print('status code : ${response.statusCode}');
+  // 전송 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    await processResponseData(data);
+    return data['coordinate_list'];
+  }
+  return null;
+}
+
+// 사용자가 추천 산책로를 사용한 후 평점을 서버로 전송하는 http
+Future<dynamic> sendStarRating(String trailId, double rating) async {
+  var dio = testDioReturn();
+  var response = await dio
+      .post('/walkingTrail/eval', data: {"trailId": trailId, "vote": rating});
   print('status code : ${response.statusCode}');
   // 전송 성공 시
   if (response.statusCode == 200) {
