@@ -17,9 +17,7 @@ class _StarRatingPageState extends State<StarRatingPage> {
   Future<void> sendRatingAndNavigate() async {
     String trailId = widget.trailId; // Use the trailId from the widget
     await sendStarRating(trailId, rating); // Call the sendStarRating function
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => PolylineMap()),
-    );
+    Navigator.pop(context);
   }
 
   @override
