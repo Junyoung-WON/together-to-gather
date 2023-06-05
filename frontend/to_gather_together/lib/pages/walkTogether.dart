@@ -97,7 +97,7 @@ class PolylineMapState extends State<PolylineMap> {
         CameraUpdate.newCameraPosition(
           CameraPosition(
             target: LatLng(position.latitude, position.longitude),
-            zoom: 20,
+            zoom: 18.5,
           ),
         ),
       );
@@ -126,7 +126,7 @@ class PolylineMapState extends State<PolylineMap> {
             CameraUpdate.newCameraPosition(
               CameraPosition(
                 target: LatLng(position.latitude, position.longitude),
-                zoom: 20,
+                zoom: 18.5,
               ),
             ),
           );
@@ -241,6 +241,7 @@ class PolylineMapState extends State<PolylineMap> {
                               await sendKeyword(
                                   keywords, mylocation, processResponseData);
                               setState(() {});
+                              Navigator.pop(context);
                             },
                             child: Text('확인'),
                           ),
@@ -270,6 +271,7 @@ class PolylineMapState extends State<PolylineMap> {
                           print("Button pressed");
                           await getCurrentLocation();
                           updateCoordinates(trailIdList[0].toString());
+                          Navigator.pop(context);
                         },
                         text: newkeywordList.length > 0
                             ? newkeywordList[0]
@@ -280,7 +282,8 @@ class PolylineMapState extends State<PolylineMap> {
                         onPressed: () async {
                           print("Button pressed");
                           await getCurrentLocation();
-                          updateCoordinates("63".toString());
+                          updateCoordinates(trailIdList[1].toString());
+                          Navigator.pop(context);
                         },
                         text: newkeywordList.length > 1
                             ? newkeywordList[1]
@@ -292,6 +295,7 @@ class PolylineMapState extends State<PolylineMap> {
                           print("Button pressed");
                           await getCurrentLocation();
                           updateCoordinates(trailIdList[2].toString());
+                          Navigator.pop(context);
                         },
                         text: newkeywordList.length > 2
                             ? newkeywordList[2]
@@ -318,7 +322,7 @@ class PolylineMapState extends State<PolylineMap> {
       body: GoogleMap(
         initialCameraPosition: CameraPosition(
           target: LatLng(35.838906, 128.751986),
-          zoom: 20,
+          zoom: 18.5,
         ),
         myLocationEnabled: true,
         myLocationButtonEnabled: true,
