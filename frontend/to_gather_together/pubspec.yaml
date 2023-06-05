@@ -45,6 +45,7 @@ dependencies:
   geolocator: ^9.0.2
   flutter_polyline_points: ^1.0.0
   image_picker: ^0.8.7+5
+  smooth_star_rating: ^1.1.1
 
 dev_dependencies:
   flutter_test:
