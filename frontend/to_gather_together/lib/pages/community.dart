@@ -25,7 +25,7 @@ class _CommunityPageState extends State<CommunityPage> {
     '안녕하세요?',
     '게시글 내용입니다.',
     '커뮤니티 페이지',
-    '테스트 중입니다.',
+    '테스트 중입니다. 정말 긴 내용을가지고 있다고가정한다면 어떻게 될까요??',
     '오늘 점심은',
     '뭐가 좋을까요?',
     '가성비 갑인',
@@ -95,7 +95,11 @@ class _CommunityPageState extends State<CommunityPage> {
               itemBuilder: (context, index) {
                 return ListTile(
                   title: Text(_titleList[index]),
-                  subtitle: Text(_contentsList[index]),
+                  subtitle: Text(
+                    _contentsList[index],
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    ),
                   onTap: () {
                     // 클릭 시 해당 게시글 페이지로 이동
                     Navigator.push(context, MaterialPageRoute(builder: ((context) => ContentPage(contentId:index))));
