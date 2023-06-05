@@ -3,20 +3,24 @@ import 'package:flutter/material.dart';
 class CustomTextFormField extends StatelessWidget {
   final String label;
   final String? hintText;
+  final String? initialValue;
+  final bool? readOnly;
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final Function(String)? onFieldSubmitted;
   final FormFieldValidator? validator;
   final FormFieldSetter? onSaved;
-  const CustomTextFormField({
+  CustomTextFormField({
     Key? key,
     required this.label,
     this.hintText,
-    this.textInputAction, 
-    this.focusNode, 
+    this.initialValue,
+    this.readOnly,
+    this.textInputAction,
+    this.focusNode,
     this.onFieldSubmitted,
     this.validator,
-    this.onSaved, 
+    this.onSaved,
   }) : super(key: key);
 
   @override
@@ -29,10 +33,7 @@ class CustomTextFormField extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700
-                ),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -47,24 +48,24 @@ class CustomTextFormField extends StatelessWidget {
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
                 borderSide: BorderSide(
-                  color: Colors.black45,
-                  width: 1.5,
-                  strokeAlign: BorderSide.strokeAlignCenter
-                ),
+                    color: Colors.black45,
+                    width: 1.5,
+                    strokeAlign: BorderSide.strokeAlignCenter),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
                 borderSide: BorderSide(
-                  color: Colors.amberAccent,
-                  width: 2,
-                  strokeAlign: BorderSide.strokeAlignCenter
-                ),
+                    color: Colors.amberAccent,
+                    width: 2,
+                    strokeAlign: BorderSide.strokeAlignCenter),
               ),
               hintText: hintText,
               hintStyle: TextStyle(
                 color: Colors.black45,
               ),
             ),
+            initialValue: initialValue,
+            readOnly: readOnly ?? false,
             textInputAction: textInputAction,
             focusNode: focusNode,
             onFieldSubmitted: onFieldSubmitted,
