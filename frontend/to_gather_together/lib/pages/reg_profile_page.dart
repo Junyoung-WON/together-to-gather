@@ -50,7 +50,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
             // mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Padding(
-                padding: EdgeInsets.only(top:20.0, bottom: 10.0),
+                padding: EdgeInsets.only(top:40.0, bottom: 10.0),
                 child: Text(
                   '프로필 사진을 등록합니다.',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -65,7 +65,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
                       onPressed: () async {
                         await _getPhotoLibraryImage();
                       },
-                      child: Text('사진 선택'),
+                      child: Text('사진 선택하기'),
                     ),
                     ElevatedButton(
                       onPressed: () async {
@@ -78,13 +78,16 @@ class _RegProfilePageState extends State<RegProfilePage> {
                         //   // imageQuality: 30, // 이미지 크기 압축을 위해 퀄리티를 30으로 낮춤.
                         // );
                       },
-                      child: Text('사진 촬영'),
+                      child: Text('사진 촬영하기'),
                     ),
                   ],
                 ),
               ),
               if (selectImage != null)
                 Container(
+                  margin: EdgeInsets.only(bottom: 20),
+                  height: 200,
+                  width: 200,
                   decoration: BoxDecoration(
                     shape: BoxShape.rectangle,
                     border: Border.all(
@@ -95,7 +98,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10.0),
+                padding: const EdgeInsets.symmetric(vertical: 20.0),
                 child: ElevatedButton(
                   onPressed: () async {
                     if (selectImage != null) {
