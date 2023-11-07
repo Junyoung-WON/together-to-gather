@@ -15,7 +15,7 @@ def get_price():
     category = request.form['category']
     print(category)
     result = 1000 # 추후 머신러닝으로 가격 예측 코드 추가
-    return make_response(jsonify(result), 200)
+    return make_response(jsonify({"price":result}), 200)
 
 @blue_flea.route('/upload_flea', methods=['POST'])
 @jwt_required()
