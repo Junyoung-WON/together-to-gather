@@ -1,15 +1,15 @@
 import pymysql
 from .sql import db_connector
 
-def upload_fleaMarket(id, contact, item_image, title, content, category, price):
+def upload_fleaMarket(id, contact, item_image, title, content, category, price, product_name):
     db = db_connector()
     cursor = db.cursor()
     sql = """
-            INSERT INTO fleaMarket (nickname, contact, item_image, title, content, category, price) 
+            INSERT INTO fleaMarket (nickname, contact, item_image, title, content, category, price, product_name) 
             VALUES ((SELECT nickname FROM user WHERE id = %s),
-            %s, %s, %s, %s, %s, %s)
+            %s, %s, %s, %s, %s, %s, %s)
             """
-    cursor.execute(sql, (id, contact, item_image, title, content, category, price))
+    cursor.execute(sql, (id, contact, item_image, title, content, category, price, product_name))
     db.commit()
     db.close()
 
