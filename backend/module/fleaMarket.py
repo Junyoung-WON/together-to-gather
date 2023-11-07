@@ -76,6 +76,7 @@ def get_flea_by_id():
     result['category'] = result1[6]
     result['price'] = result1[7]
     result['time_stamp'] = result1[8].strftime('%m월%d일%H시%M분')
+    result['is_sold'] = result1[9]
 
     if nickname1 == nickname2:
         result['is_owner'] = True
