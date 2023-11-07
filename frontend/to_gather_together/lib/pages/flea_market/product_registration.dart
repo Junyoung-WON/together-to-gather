@@ -1,9 +1,16 @@
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:to_gather_together/pages/flea_market/Product.dart';
 
 class ProductRegistration extends StatefulWidget {
+  final String category;
+  final dynamic predictedPrice;
+
+  ProductRegistration({Key? key, required this.category, this.predictedPrice})
+      : super(key: key);
   @override
   _ProductRegistrationState createState() => _ProductRegistrationState();
 }
@@ -26,6 +33,23 @@ class _ProductRegistrationState extends State<ProductRegistration> {
 
   ButtonStyle buttonStyle = ElevatedButton.styleFrom(
       padding: EdgeInsets.symmetric(horizontal: 100, vertical: 20));
+
+  final titleController = TextEditingController();
+  final priceController = TextEditingController();
+  final descriptionController = TextEditingController();
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    priceController.dispose();
+    descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +80,7 @@ class _ProductRegistrationState extends State<ProductRegistration> {
 
             // 제목 입력 필드
             TextField(
+              controller: titleController,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: '제목',
@@ -66,10 +91,11 @@ class _ProductRegistrationState extends State<ProductRegistration> {
 
             // 가격 입력 필드
             TextField(
+              controller: priceController,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: '가격',
-                hintText: '가격을 입력해주세요', // 힌트 텍스트 추가
+                hintText: '추천 가격: ${widget.predictedPrice}원', // 힌트 텍스트 추가
               ),
               keyboardType: TextInputType.number,
             ),
@@ -79,6 +105,7 @@ class _ProductRegistrationState extends State<ProductRegistration> {
             Container(
               margin: EdgeInsets.only(bottom: 20),
               child: TextField(
+                controller: descriptionController,
                 decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: '내용',
@@ -90,13 +117,33 @@ class _ProductRegistrationState extends State<ProductRegistration> {
               ),
             ),
             SizedBox(height: 20),
-
             // 작성 완료 버튼
             Center(
               child: ElevatedButton(
                 onPressed: () {
-                  // 작성 완료 로직을 여기에 추가하세요.
-                  // 예를 들어, 입력한 데이터를 서버에 전송하거나 로컬 데이터베이스에 저장할 수 있습니다.
+                  // newProduct 변수를 if 문 바깥으로 이동
+                  Product? newProduct;
+
+                  if (_imageFile != null &&
+                      titleController.text.isNotEmpty &&
+                      priceController.text.isNotEmpty &&
+                      descriptionController.text.isNotEmpty) {
+                    newProduct = Product(
+                        title: titleController.text,
+                        description: descriptionController.text,
+                        price: int.parse(priceController.text),
+                        imageUrl: _imageFile!.path);
+
+                    // 상품 정보가 모두 입력되었으므로 Navigator.pop을 호출합니다.
+                    Navigator.pop(context, newProduct);
+                  } else {
+                    print(titleController.text);
+                    print(descriptionController.text);
+                    print(priceController.text);
+                    // 사용자에게 필드를 모두 채울 것을 알립니다.
+                    print("모든 필드를 채워주세요");
+                    // 여기서는 콘솔에 출력하지만 실제 앱에서는 사용자에게 보이는 메시지나 알림으로 처리해야 합니다.
+                  }
                 },
                 child: Text('작성 완료'),
                 style: buttonStyle,

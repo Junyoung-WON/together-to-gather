@@ -28,7 +28,7 @@ class _MainPageState extends State<MainPage> {
                     Container(),
                     FleaMarket(),
                     PolylineMap(), //walk
-                    ProductRegistration(),
+                    Container(),
                     Container()
                   ]),
               bottomNavigationBar: Bottom(),

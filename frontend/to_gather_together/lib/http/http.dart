@@ -201,3 +201,21 @@ Future<dynamic> sendStarRating(String trailId, double rating) async {
   }
   return null;
 }
+
+Future<dynamic> pricePredictor(String category) async {
+  var dio = testDioReturn();
+  FormData formData = FormData.fromMap({
+    "category": category,
+  });
+  var response = await dio.post('/flea/get_price', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['price'];
+  }
+  return null;
+}
+
+// POST http://{URL}/flea/get_price

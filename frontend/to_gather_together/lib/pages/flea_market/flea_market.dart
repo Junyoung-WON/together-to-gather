@@ -1,6 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/http/http.dart';
+import 'package:to_gather_together/pages/flea_market/product_registration.dart';
 
-class FleaMarket extends StatelessWidget {
+class FleaMarket extends StatefulWidget {
+  @override
+  _FleaMarketState createState() => _FleaMarketState();
+}
+
+void _navigateAndDisplaySelection(BuildContext context) async {
+  final result = await Navigator.of(context).push(MaterialPageRoute(
+    builder: (context) => ProductRegistration(
+      category: '',
+    ),
+  ));
+
+  // 상태가 변화하는 코드를 작성해야함 !!!!!
+}
+
+class _FleaMarketState extends State<FleaMarket> {
+  void _onCategoryTap(String category) async {
+    var predictedPrice = await pricePredictor(category);
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (context) => ProductRegistration(
+              category: category,
+              predictedPrice: predictedPrice,
+            )));
+  }
+
   void _showBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -10,65 +36,42 @@ class FleaMarket extends StatelessWidget {
             ListTile(
               leading: Icon(Icons.local_dining),
               title: Text('사료'),
-              onTap: () {
-                Navigator.of(context).pop();
-              },
+              onTap: () => _onCategoryTap('사료'),
             ),
             ListTile(
               leading: Icon(Icons.cookie),
               title: Text('간식'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 가전/클래스 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('간식'),
             ),
             ListTile(
               leading: Icon(Icons.local_hospital_outlined),
               title: Text('건강/관리'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 노스노트 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('건강/관리'),
             ),
             ListTile(
               leading: Icon(Icons.house),
               title: Text('산책'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 부동산 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('산책'),
             ),
             ListTile(
               leading: Icon(Icons.bubble_chart),
               title: Text('미용/목욕'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 중고차 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('미용/목욕'),
             ),
             ListTile(
               leading: Icon(Icons.smart_toy_outlined),
               title: Text('장난감'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 중고차 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('장난감'),
             ),
             ListTile(
               leading: Icon(Icons.eco),
               title: Text('배변'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 중고차 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('배변'),
             ),
             ListTile(
               leading: Icon(Icons.more_horiz),
               title: Text('기타'),
-              onTap: () {
-                Navigator.of(context).pop();
-                // 중고차 선택 시 수행할 작업
-              },
+              onTap: () => _onCategoryTap('기타'),
             ),
           ],
         );
