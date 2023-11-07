@@ -6,6 +6,7 @@ from module import user
 from module import sql
 from module import walkingTrail
 from module import fleaMarket
+from module import community
 
 from ultralytics import YOLO 
 import pymysql
@@ -207,6 +208,7 @@ def register_blueprints():
     app.register_blueprint(user.blue_user)
     app.register_blueprint(walkingTrail.blue_walkingTrail)
     app.register_blueprint(fleaMarket.blue_flea)
+    app.register_blueprint(community.blue_community)
 
 if __name__ == "__main__":
     register_blueprints()
