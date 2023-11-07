@@ -20,7 +20,7 @@ def get_price():
 @blue_flea.route('/upload_flea', methods=['POST'])
 @jwt_required()
 def upload_flea():
-    phone_number = request.form['phone_number']
+    contact = request.form['contact']
     title = request.form['title']
     content = request.form['content']
     category = request.form['category']
@@ -33,7 +33,7 @@ def upload_flea():
 
     id = get_jwt_identity()
 
-    sql.upload_fleaMarket(id, phone_number, path, title, content, category, price)
+    sql.upload_fleaMarket(id, contact, path, title, content, category, price)
 
     return make_response(jsonify({"message":"upload success"}), 200)
 
@@ -68,7 +68,7 @@ def get_flea_by_id():
     result = {}
     result['id'] = result1[0]
     result['nickname'] = result1[1]
-    result['phone_number'] = result1[2]
+    result['contact'] = result1[2]
     with open(result1[3], 'rb') as f:
         result['image'] = base64.b64encode(f.read()).decode('utf-8')
     result['title'] = result1[4]
