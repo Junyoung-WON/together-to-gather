@@ -33,12 +33,13 @@ big = {'말라뮤트','도베르만','롯트와일러','러프콜리','샤모예
 @jwt_required()
 def dogcheck():
     param = request.get_json()
-    url = "http://apis.data.go.kr/1543061/animalInfoSrvc/animalInfo?dog_reg_no="+ param['dog_reg_no'] +"&owner_nm="+ param['owner_nm'] +"&_type=json&serviceKey=xhquaZ6vsEzaGfO2%2Bg2mHZ%2BS1Rsitt%2FSsm3dNQCdnndfgGnNN%2B9wAbbF1ZirNZ9Bc2evAl7cwVYGDIFbOHOZfA%3D%3D"
+    url = "http://apis.data.go.kr/1543061/animalInfoSrvc/animalInfo?dog_reg_no="+ param['dog_reg_no'] +"&owner_nm="+ param['owner_nm'] +"&_type=json&serviceKey=%2FmbuaZ8meMDNowInglAV0JzHk7SNE4%2FLuzGlc40ittkkZh13NZYz8sf48VkGfFeM5s7eoBX%2Bxq8kocmtgGg8UA%3D%3D"
     try:
         timeStamp = int(time.time())-5000
         sql.cert_refresh(timeStamp)
         response = requests.get(url,timeout = 5)
         contents = response.text
+        print(contents)
         json_ob = json.loads(contents)
         body = json_ob['response']['body']
         if(body =={}):
@@ -86,7 +87,7 @@ def dogcheck():
         if(sql.check_dogInfo(dogRegNo)==True):
             return {'check':'existed dog'}
         
-
+        print('end')
         return res
     except:
         return {'check':'error'}
@@ -115,25 +116,7 @@ def dogreg():
             return {'check':'existed dog'}
         
         sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
-        id = get_jwt_identity()
-        #
-        exist_nick = sql.get_nicknames()
-        nicklist=[]
-        existlist=[]
-        r = re.compile('^('+dogNm+')\d{4}$')
-        for i in exist_nick:
-            if(r.match(i[0])!=None):
-                nicklist.append(i[0])
-        if(nicklist==[]):
-            nickname = dogNm+'0001'
-        else:
-            nicklist.sort(reverse=True)
-            number = str(int(nicklist[0][-4:])+1).zfill(4)
-            nickname = dogNm+number
-        # 
-        authType = request.headers.get('authType')
-        profileImage = ''
-        sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
+        
         
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
@@ -144,8 +127,10 @@ def dogreg():
 @jwt_required()
 def profileSet():
     #param = request.get_json()
+    
     try:
         f = request.files['file']
+        
         # print(f)
         user_id = request.headers.get('authType') +'_'+ str(get_jwt_identity())
         print(user_id)
@@ -176,6 +161,29 @@ def profileSet():
         if dog_check:
             sql.upload_profile(get_jwt_identity(),request.headers.get('authType'),path)
             print('t')
+            dogRegNo = request.form['dogRegNo']
+            print(dogRegNo)
+            dogNm = sql.get_dogName(dogRegNo)[0]
+            print(dogNm)
+            id = get_jwt_identity()
+            
+            exist_nick = sql.get_nicknames()
+            nicklist=[]
+            existlist=[]
+            r = re.compile('^('+dogNm+')\d{4}$')
+            for i in exist_nick:
+                if(r.match(i[0])!=None):
+                    nicklist.append(i[0])
+            if(nicklist==[]):
+                nickname = dogNm+'0001'
+            else:
+                nicklist.sort(reverse=True)
+                number = str(int(nicklist[0][-4:])+1).zfill(4)
+                nickname = dogNm+number
+            authType = request.headers.get('authType')
+            #profileImage = ''
+            profileImage = path
+            sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
             return {'check' : 'success'}
         else:
             if os.path.isfile(path):
