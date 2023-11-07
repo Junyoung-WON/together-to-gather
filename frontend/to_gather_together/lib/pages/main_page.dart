@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/pages/flea_market.dart';
-import 'package:to_gather_together/pages/walkTogether.dart';
+import 'package:to_gather_together/pages/flea_market/flea_market.dart';
+import 'package:to_gather_together/pages/walking/walk_together.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 
 class MainPage extends StatefulWidget {

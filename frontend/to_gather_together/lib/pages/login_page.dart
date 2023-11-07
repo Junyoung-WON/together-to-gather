@@ -4,7 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_naver_login/flutter_naver_login.dart';
-import 'package:to_gather_together/pages/dog_info_page.dart';
+import 'package:to_gather_together/pages/register/dog_info_page.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import '../http/social_login.dart';
 import '../http/tgt_login.dart';

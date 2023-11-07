@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:to_gather_together/pages/dog_info_page.dart';
+import 'package:to_gather_together/pages/register/dog_info_page.dart';
 import 'package:to_gather_together/pages/login_page.dart';
 import 'package:to_gather_together/http/tgt_login.dart';
 import 'package:to_gather_together/pages/main_page.dart';
-import 'package:to_gather_together/pages/reg_profile_page.dart';
+import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 
 // 어플 시작 시 첫 로딩 화면(인트로 화면)
 // 로고, 어플 이름
