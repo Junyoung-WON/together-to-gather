@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:to_gather_together/http/http.dart';
 import 'package:to_gather_together/pages/flea_market/Product.dart';
 
 class ProductRegistration extends StatefulWidget {
@@ -35,12 +36,16 @@ class _ProductRegistrationState extends State<ProductRegistration> {
       padding: EdgeInsets.symmetric(horizontal: 100, vertical: 20));
 
   final titleController = TextEditingController();
+  final productNameController = TextEditingController();
+  final contactController = TextEditingController();
   final priceController = TextEditingController();
   final descriptionController = TextEditingController();
 
   @override
   void dispose() {
     titleController.dispose();
+    productNameController.dispose();
+    contactController.dispose();
     priceController.dispose();
     descriptionController.dispose();
     super.dispose();
@@ -89,6 +94,25 @@ class _ProductRegistrationState extends State<ProductRegistration> {
             ),
             SizedBox(height: 20),
 
+            TextField(
+              controller: productNameController,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: '제품명',
+                hintText: '제품명을 입력해주세요', // 힌트 텍스트 추가
+              ),
+            ),
+            SizedBox(height: 20),
+            TextField(
+              controller: contactController,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: '연락처',
+                hintText: '연락처를 입력해주세요', // 힌트 텍스트 추가
+              ),
+            ),
+            SizedBox(height: 20),
+
             // 가격 입력 필드
             TextField(
               controller: priceController,
@@ -120,29 +144,32 @@ class _ProductRegistrationState extends State<ProductRegistration> {
             // 작성 완료 버튼
             Center(
               child: ElevatedButton(
-                onPressed: () {
-                  // newProduct 변수를 if 문 바깥으로 이동
-                  Product? newProduct;
-
+                onPressed: () async {
+                  // 모든 입력 필드가 유효한지 확인
                   if (_imageFile != null &&
                       titleController.text.isNotEmpty &&
                       priceController.text.isNotEmpty &&
                       descriptionController.text.isNotEmpty) {
-                    newProduct = Product(
-                        title: titleController.text,
-                        description: descriptionController.text,
-                        price: int.parse(priceController.text),
-                        imageUrl: _imageFile!.path);
-
-                    // 상품 정보가 모두 입력되었으므로 Navigator.pop을 호출합니다.
-                    Navigator.pop(context, newProduct);
+                    try {
+                      // 서버로 데이터를 보내는 함수 호출
+                      await sendProduct(
+                          contactController.text, // 연락처 정보 입력 필요
+                          titleController.text,
+                          descriptionController.text,
+                          widget.category,
+                          int.tryParse(priceController.text) ?? 0,
+                          _imageFile!,
+                          productNameController
+                              .text // 제품명 입력 필드에 대한 TextEditingController가 없어서 임시로 제목을 사용합니다.
+                          );
+                      // 성공 시 처리
+                    } catch (e) {
+                      // 에러 처리
+                      print("상품 등록에 실패했습니다: $e");
+                    }
                   } else {
-                    print(titleController.text);
-                    print(descriptionController.text);
-                    print(priceController.text);
-                    // 사용자에게 필드를 모두 채울 것을 알립니다.
+                    // 필수 입력 필드가 누락되었을 때 처리
                     print("모든 필드를 채워주세요");
-                    // 여기서는 콘솔에 출력하지만 실제 앱에서는 사용자에게 보이는 메시지나 알림으로 처리해야 합니다.
                   }
                 },
                 child: Text('작성 완료'),
