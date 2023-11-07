@@ -25,6 +25,7 @@ def upload_flea():
     content = request.form['content']
     category = request.form['category']
     price = request.form['price']
+    product_name = request.form['product_name']
 
     item_image = request.files['item_image']
     filename = str(get_jwt_identity()) + '_' + datetime.now().strftime('%Y%m%d%H%M%S%f') + '.png'
@@ -33,7 +34,7 @@ def upload_flea():
 
     id = get_jwt_identity()
 
-    sql.upload_fleaMarket(id, contact, path, title, content, category, price)
+    sql.upload_fleaMarket(id, contact, path, title, content, category, price, product_name)
 
     return make_response(jsonify({"message":"upload success"}), 200)
 
