@@ -112,7 +112,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
                       if(response['check'] == 'success'){
                         // 이미지 업로드 성공
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text('회원가입이 완료되었습니다.\n행복한 산책을 즐겨보세요!.'),
+                          content: Text('회원가입이 완료되었습니다.\n행복한 산책을 즐겨보세요!'),
                           duration: Duration(seconds: 4),
                         ));
                         Navigator.push(
