@@ -165,7 +165,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => RegProfilePage(),
+                                    builder: (context) => RegProfilePage(regNo: this.regData['dogRegNo']),
                                   ));
                             } else {
                               ScaffoldMessenger.of(context)

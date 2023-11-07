@@ -29,8 +29,8 @@ Future<Dio?> initDio() async {
         HttpHeaders.authorizationHeader: 'Bearer $accessToken',
         'authType': authType
       },
-      connectTimeout: 5000,
-      receiveTimeout: 3000,
+      // connectTimeout: 5000,
+      // receiveTimeout: 3000,
     );
     return Dio(options);
   } else {

@@ -7,7 +7,9 @@ import 'package:to_gather_together/http/tgt_register.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 
 class RegProfilePage extends StatefulWidget {
-  const RegProfilePage({super.key});
+  const RegProfilePage({Key? key, required this.regNo}) : super(key: key);
+
+  final String regNo;
 
   @override
   State<RegProfilePage> createState() => _RegProfilePageState();
@@ -18,8 +20,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
   XFile? selectImage;
 
   _getCameraImage() async {
-    final pickedFile =
-        await _picker.pickImage(source: ImageSource.camera);
+    final pickedFile = await _picker.pickImage(source: ImageSource.camera);
     if (pickedFile != null) {
       setState(() {
         selectImage = pickedFile;
@@ -30,8 +31,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
   }
 
   _getPhotoLibraryImage() async {
-    final pickedFile =
-        await _picker.pickImage(source: ImageSource.gallery);
+    final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
       setState(() {
         selectImage = pickedFile;
@@ -50,7 +50,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
             // mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Padding(
-                padding: EdgeInsets.only(top:40.0, bottom: 10.0),
+                padding: EdgeInsets.only(top: 40.0, bottom: 10.0),
                 child: Text(
                   '프로필 사진을 등록합니다.',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -106,21 +106,24 @@ class _RegProfilePageState extends State<RegProfilePage> {
                       dynamic sendData = selectImage!.path;
                       // 데이터를 서버로 보내기 위해 FormData 형식으로 변경
                       // 'file'은 서버에서 요구하는 key값
-                      var formData = FormData.fromMap(
-                          {'file': await MultipartFile.fromFile(sendData)});
+                      print(widget.regNo);
+                      var formData = FormData.fromMap({
+                        'file': await MultipartFile.fromFile(sendData),
+                        'dogRegNo': widget.regNo
+                      });
                       var response = await sendProfileImage(formData);
-                      if(response['check'] == 'success'){
+                      if (response['check'] == 'success') {
                         // 이미지 업로드 성공
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text('회원가입이 완료되었습니다.\n행복한 산책을 즐겨보세요!'),
                           duration: Duration(seconds: 4),
                         ));
                         Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => MainPage(),
-                                    ));
-                      } else if(response['check'] == 'fail') {
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => MainPage(),
+                            ));
+                      } else if (response['check'] == 'fail') {
                         // 이미지 업로드 실패
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text('회원가입이 거부되었습니다.\n다른 강아지 사진을 선택해주세요.'),

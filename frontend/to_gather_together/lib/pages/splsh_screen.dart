@@ -50,7 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
           print("로그인 토큰으로 로그인에 성공하였습니다. 잠시 후 메인페이지로 이동합니다.");
           Navigator.push(
               context, MaterialPageRoute(builder: ((context) => MainPage())));
-        } else if (checkCode == 0) {
+        } else {
           // DB에는 아직 없는(회원가입 절차 미완) 신규 사용자, 회원가입 진행
           Navigator.push(
               context,
@@ -58,14 +58,15 @@ class _SplashScreenState extends State<SplashScreen> {
                   builder: ((context) => GetDogInfoPage(
                         authType: authType!,
                       ))));
-        } else if (checkCode == 1) {
-          // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
-          print("사진 등록이 안된 사용자, 사진 업로드 화면으로 이동합니다.");
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: ((context) => RegProfilePage())));
         }
+        // else if (checkCode == 1) {
+        //   // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
+        //   print("사진 등록이 안된 사용자, 사진 업로드 화면으로 이동합니다.");
+        //   Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //           builder: ((context) => RegProfilePage())));
+        // }
       }
       // 로그인 실패 시
       else {

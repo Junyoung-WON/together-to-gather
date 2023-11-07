@@ -155,7 +155,7 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                     Navigator.push(context,
                       MaterialPageRoute(
                         builder: (context)
-                          => RegProfilePage(),
+                          => RegProfilePage(regNo: _regNo),
                       )
                     );
                   } else if(response['check'] == 'fail') {
