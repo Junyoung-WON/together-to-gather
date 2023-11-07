@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:to_gather_together/pages/main_page.dart';
-import 'package:to_gather_together/pages/walkTogether.dart';
+import 'package:to_gather_together/pages/walking/walk_together.dart';
 import 'package:to_gather_together/http/http.dart';
 
 class StarRatingPage extends StatefulWidget {
