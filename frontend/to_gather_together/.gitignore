@@ -1,16 +1,44 @@
 # macOS 관련 파일
 .DS_Store
+.AppleDouble
+.LSOverride
 
-# Xcode 관련 파일
+# Icon 파일은 macOS에서 생성된 아이콘 파일
+Icon
+
+# 윈도우 이미지 파일 캐시
+Thumbs.db
+ehthumbs.db
+
+# 폴더 구조 옵션 파일
+Desktop.ini
+
+# 윈도우 임시 파일들
+*.tmp
+*.temp
+*.tmc
+
+# Xcode 프로젝트 파일은 유지하되, 개인 사용자 데이터는 제외
 **/xcuserdata/
-**/*.xccheckout
-**/*.xcscmblueprint
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Xcode 빌드 파일
 **/DerivedData/
-**/*.xcuserstate
+
+# Xcode 자동 생성된 파일
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+!default.pbxuser
+!default.mode1v3
+!default.mode2v3
+!default.perspectivev3
 
 # CocoaPods 관련 파일
-**/Pods/
-*.podspec
+Pods/
 Podfile.lock
 
 # Flutter/Dart 관련 파일
@@ -23,7 +51,13 @@ Podfile.lock
 .pub/
 /generated_plugin_registrant.dart
 
-# 기타
+# 빌드 결과물
+build/
+
+# Visual Studio Code 설정
+.vscode/
+
+# 기타 IDE 및 텍스트 편집기 백업 파일
 .idea/
 *.swp
 *~
@@ -31,3 +65,6 @@ Podfile.lock
 *.out
 *.pyc
 *.class
+
+# Node.js 종속성 폴더
+node_modules/
