@@ -5,6 +5,7 @@ from module import config
 from module import user
 from module import sql
 from module import walkingTrail
+from module import fleaMarket
 
 from ultralytics import YOLO 
 import pymysql
@@ -205,7 +206,7 @@ def expired_token_callback(jwt_header, jwt_payload):
 def register_blueprints():
     app.register_blueprint(user.blue_user)
     app.register_blueprint(walkingTrail.blue_walkingTrail)
-
+    app.register_blueprint(fleaMarket.blue_flea)
 
 if __name__ == "__main__":
     register_blueprints()
