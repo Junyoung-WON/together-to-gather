@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smooth_star_rating/smooth_star_rating.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import 'package:to_gather_together/pages/walkTogether.dart';
 import 'package:to_gather_together/http/http.dart';
@@ -36,20 +36,20 @@ class _StarRatingPageState extends State<StarRatingPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            SmoothStarRating(
+            RatingBar.builder(
+              initialRating: rating,
+              minRating: 1,
               allowHalfRating: true,
-              onRated: (v) {
+              itemCount: 5,
+              itemBuilder: (context, _) => Icon(
+                Icons.star,
+                color: Colors.amber,
+              ),
+              onRatingUpdate: (rating) {
                 setState(() {
-                  rating = v;
+                  this.rating = rating;
                 });
               },
-              starCount: 5,
-              rating: rating,
-              size: 40.0,
-              isReadOnly: false,
-              color: Colors.yellow,
-              borderColor: Colors.yellow,
-              spacing: 0.0,
             ),
             SizedBox(height: 20.0),
             Text(

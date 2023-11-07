@@ -24,7 +24,7 @@ Future<Dio?> initDio() async {
   String? authType = await getAuthType() as String;
   if (accessToken.isNotEmpty && authType.isNotEmpty) {
     var options = BaseOptions(
-      baseUrl: 'http://211.57.200.6:5000',
+      baseUrl: 'http://211.57.200.6:5001',
       headers: {
         HttpHeaders.authorizationHeader: 'Bearer $accessToken',
         'authType': authType
