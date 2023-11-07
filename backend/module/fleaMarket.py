@@ -12,8 +12,8 @@ blue_flea = Blueprint("fleaMarket", __name__, url_prefix="/flea")
 
 @blue_flea.route('/get_price', methods=['POST'])
 def get_price():
-    param = request.get_json()
-    print(param['category'])
+    category = request.form['category']
+    print(category)
     result = 1000 # 추후 머신러닝으로 가격 예측 코드 추가
     return make_response(jsonify(result), 200)
 
@@ -35,7 +35,7 @@ def upload_flea():
 
     sql.upload_fleaMarket(id, phone_number, path, title, content, category, price)
 
-    return make_response(jsonify(id), 200)
+    return make_response(jsonify({"message":"upload success"}), 200)
 
 @blue_flea.route('/get_fleas', methods=['GET'])
 def get_flea():
@@ -59,9 +59,33 @@ def get_flea():
 @blue_flea.route('/get_flea_by_id', methods=['GET'])
 @jwt_required()
 def get_flea_by_id():
-    param = request.get_param()
-    id = param['id']
-    # get_fleaMarket_by_id의 nickname과
-    # is_fleaMarket_owner의 nickname이 같으면
-    # is_owner = True
-    return id
+    id = request.args.get('id')
+    result1 = sql.get_fleaMarket_by_id(id)
+    nickname1 = result1[1]
+    result2 = sql.is_fleaMarket_owner(get_jwt_identity())
+    nickname2 = result2[0]
+    
+    result = {}
+    result['id'] = result1[0]
+    result['nickname'] = result1[1]
+    result['phone_number'] = result1[2]
+    with open(result1[3], 'rb') as f:
+        result['image'] = base64.b64encode(f.read()).decode('utf-8')
+    result['title'] = result1[4]
+    result['content'] = result1[5]
+    result['category'] = result1[6]
+    result['price'] = result1[7]
+    result['time_stamp'] = result1[8].strftime('%m월%d일%H시%M분')
+
+    if nickname1 == nickname2:
+        result['is_owner'] = True
+    else:
+        result['is_owner'] = False
+
+    return make_response(jsonify(result), 200, {'Content-Type': 'application/json'})
+
+@blue_flea.route('/soldout_flea', methods=['POST'])
+def soldout_flea():
+    id = request.form['id']
+    sql.soldout_fleaMarket(id)
+    return make_response(jsonify({"message":"update success"}), 200)
