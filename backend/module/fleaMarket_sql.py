@@ -48,3 +48,13 @@ def is_fleaMarket_owner(id):
     result = cursor.fetchone()
     db.close()
     return result
+
+def soldout_fleaMarket(id):
+    db = db_connector()
+    cursor = db.cursor()
+    sql = """
+            UPDATE fleaMarket SET is_sold = 1 WHERE id = %s
+            """
+    cursor.execute(sql, id)
+    db.commit()
+    db.close()
