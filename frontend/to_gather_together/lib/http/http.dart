@@ -13,7 +13,7 @@ Future<String?> getTgtToken() async {
 
 Dio testDioReturn() {
   var options = BaseOptions(
-    baseUrl: 'http://211.57.200.6:5000',
+    baseUrl: 'http://211.57.200.6:5001',
     // headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
     // connectTimeout: 5000,
     // receiveTimeout: 3000,
@@ -26,7 +26,7 @@ Future<Dio?> initDio() async {
   String? accessToken = await getTgtToken() as String;
   if (accessToken.isNotEmpty) {
     var options = BaseOptions(
-      baseUrl: 'http://211.57.200.6:5000',
+      baseUrl: 'http://211.57.200.6:5001',
       headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
       connectTimeout: 5000,
       receiveTimeout: 3000,

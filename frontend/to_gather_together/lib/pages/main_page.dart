@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/pages/flea_market.dart';
 import 'package:to_gather_together/pages/walkTogether.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 
@@ -23,7 +24,7 @@ class _MainPageState extends State<MainPage> {
                   physics: NeverScrollableScrollPhysics(),
                   children: <Widget>[
                     Container(),
-                    Container(),
+                    FleaMarket(),
                     PolylineMap(), //walk
                     Container(),
                     Container()

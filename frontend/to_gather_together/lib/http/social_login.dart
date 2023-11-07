@@ -26,10 +26,10 @@ Future<dynamic> signInWithKakao() async {
     var options = BaseOptions(
       headers: {
         HttpHeaders.authorizationHeader: token.accessToken,
-        },
+      },
     );
     var dio = Dio(options);
-    const String kakaoOauthUrl = 'http://211.57.200.6:5000/user/kakao_oauth';
+    const String kakaoOauthUrl = 'http://211.57.200.6:5001/user/kakao_oauth';
     var response = await dio.post(
       kakaoOauthUrl,
     );
@@ -62,10 +62,10 @@ Future<dynamic> signInWithNaver() async {
       var options = BaseOptions(
         headers: {
           HttpHeaders.authorizationHeader: token.accessToken,
-          },
+        },
       );
       var dio = Dio(options);
-      const String naverOauthUrl = 'http://211.57.200.6:5000/user/naver_oauth';
+      const String naverOauthUrl = 'http://211.57.200.6:5001/user/naver_oauth';
       var response = await dio.post(
         naverOauthUrl,
       );
