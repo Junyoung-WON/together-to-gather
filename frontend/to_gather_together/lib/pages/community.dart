@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/pages/content_page.dart';
 
@@ -48,7 +50,29 @@ class _CommunityPageState extends State<CommunityPage> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.search)),
+          InkWell(
+              onTap: () {
+                // 마이페이지로 이동하는 로직을 추후에 구현
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(builder: (context) => MyPage()),
+                // );
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: const <Widget>[
+                  CircleAvatar(
+                    backgroundImage: AssetImage('assets/images/togather_logo.png'),
+                    backgroundColor: Colors.black45,
+                    radius: 16, // Adjust the size
+                  ),
+                  SizedBox(width: 8), // For spacing
+                  Text('닉네임'),
+                ],
+              ),
+            ),
+          SizedBox(width: 16), // For spacing
+          // IconButton(onPressed: () {}, icon: Icon(Icons.search)),
           // Icon(Icons.search)
         ],
         title: Text(
@@ -58,6 +82,7 @@ class _CommunityPageState extends State<CommunityPage> {
             fontWeight: FontWeight.bold,
           ),
         ),
+        centerTitle: true,
         foregroundColor: Colors.black,
         backgroundColor: Colors.white,
       ),
