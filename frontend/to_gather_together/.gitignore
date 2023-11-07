@@ -1,48 +1,33 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
+# macOS 관련 파일
 .DS_Store
-.atom/
-.buildlog/
-.history
-.svn/
-migrate_working_dir/
 
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
+# Xcode 관련 파일
+**/xcuserdata/
+**/*.xccheckout
+**/*.xcscmblueprint
+**/DerivedData/
+**/*.xcuserstate
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# CocoaPods 관련 파일
+**/Pods/
+*.podspec
+Podfile.lock
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# Flutter/Dart 관련 파일
+.buildlog
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
 .pub-cache/
 .pub/
-/build/
+/generated_plugin_registrant.dart
 
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
-
-macos/Flutter/GeneratedPluginRegistrant.swift
-windows/flutter/generated_plugin_registrant.cc
-windows/flutter/generated_plugins.cmake
+# 기타
+.idea/
+*.swp
+*~
+*.lock
+*.out
+*.pyc
+*.class
