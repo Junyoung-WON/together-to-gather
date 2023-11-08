@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/http.dart';
+import 'package:to_gather_together/pages/flea_market/product_detail_view.dart';
 import 'package:to_gather_together/pages/flea_market/product_registration.dart';
 import 'Product.dart';
 import 'package:intl/intl.dart';
@@ -136,7 +137,23 @@ class _FleaMarketState extends State<FleaMarket> {
 
                 return InkWell(
                   onTap: () async {
-                    var productDetail = await productDetaileView(product.id);
+                    var productDetailData =
+                        await productDetaileView(product.id);
+
+                    if (productDetailData != null) {
+                      Product productDetail =
+                          Product.fromJson(productDetailData);
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) =>
+                            ProductDetailPage(productDetail: productDetail),
+                      ));
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("상품의 상세 정보를 불러오는 데 실패했습니다."),
+                        ),
+                      );
+                    }
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
@@ -172,14 +189,15 @@ class _FleaMarketState extends State<FleaMarket> {
                                       : Colors.green,
                                 ),
                               ),
-                              // Text(product.category,
-                              // style: TextStyle(
-                              //   color: Colors.blue,
-                              // ),
-                              // )
                             ],
                           ),
                         ),
+                        Text(
+                          product.category,
+                          style: TextStyle(
+                            color: Colors.blue,
+                          ),
+                        )
                       ],
                     ),
                   ),

@@ -296,3 +296,20 @@ Future<dynamic> productDetaileView(int id) async {
   }
   return null;
 }
+
+Future<dynamic> productSalesStatus(int id) async {
+  var dio = testDioReturn();
+
+  FormData formData = FormData.fromMap({
+    "id": id,
+  });
+  var response = await dio.post('/flea/soldout_flea', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['message'];
+  }
+  return null;
+}
