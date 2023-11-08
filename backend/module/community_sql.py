@@ -57,3 +57,25 @@ def view_post(post_id):
         db.close()
         return result
 
+
+def save_comment(post_id,user_id,authType,nickname,content):
+    db = db_connector()
+    with db.cursor() as cursor:
+        #likes = 0
+        query = "insert into comment(post_id,user_id,authType,nickname,content)values (%s, %s, %s,%s,%s)"
+        cursor.execute(query,(post_id,user_id,authType,nickname,content))
+        #result = cursor.fetchall()
+        db.commit()
+        db.close()
+
+
+def get_comment(post_id):
+    db = db_connector()
+    with db.cursor() as cursor:
+        #likes = 0
+        query = "select * from comment where post_id = %s;"
+        cursor.execute(query,post_id)
+        result = cursor.fetchall()
+        db.commit()
+        db.close()
+        return result
