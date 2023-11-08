@@ -30,7 +30,7 @@ def save_post(user_id,authType,nickname,title,content):
 def get_posts(post_id):
     db = db_connector()
     with db.cursor() as cursor:
-        query = "SELECT * FROM post WHERE post_id >= %s ORDER BY post_id ASC LIMIT 20;"
+        query = "SELECT * FROM post WHERE post_id > %s ORDER BY post_id ASC LIMIT 20;"
         cursor.execute(query,post_id)
         result = cursor.fetchall()
         db.commit()
