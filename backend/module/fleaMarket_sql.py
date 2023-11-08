@@ -17,7 +17,7 @@ def get_fleaMarket():
     db = db_connector()
     cursor = db.cursor()
     sql = """
-            SELECT id, nickname, item_image, title, price, time_stamp, is_sold
+            SELECT id, nickname, item_image, title, price, time_stamp, is_sold, category
             FROM fleaMarket
             """
     cursor.execute(sql)
