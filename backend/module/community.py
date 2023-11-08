@@ -89,3 +89,22 @@ def view_post():
         return make_response(result, 200)
     except:
         return make_response({'check':'error'},400)
+
+
+@blue_community.route('/commenting', methods=['POST'])
+@jwt_required()
+def commenting():
+    try:
+        param = request.get_json()
+        user_id = get_jwt_identity()
+        authType = request.headers.get('authType')
+        nickname = sql.get_nickname(user_id,authType)[0][0]
+        title = param['title']
+        content = param['content']
+        #likes = 0
+        print(user_id,authType,nickname,title,content)
+        sql.save_post(user_id,authType,nickname,title,content)
+        #return {'check':'success'}
+        return make_response({'check':'success'}, 200)
+    except:
+        return make_response({'check':'error'}, 200)
