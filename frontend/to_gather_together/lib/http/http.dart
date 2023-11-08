@@ -205,10 +205,14 @@ Future<dynamic> sendStarRating(String trailId, double rating) async {
   return null;
 }
 
-Future<dynamic> pricePredictor(String category) async {
+Future<dynamic> pricePredictor(
+    String category, String title, String product_name, String content) async {
   var dio = testDioReturn();
   FormData formData = FormData.fromMap({
     "category": category,
+    "title": title,
+    "product_name": product_name,
+    'content': content,
   });
   var response = await dio.post('/flea/get_price', data: formData);
   print('status code : ${response.statusCode}');
@@ -260,4 +264,35 @@ Future<dynamic> sendProduct(String contact, String title, String content,
   } else {
     throw Exception('Failed to upload product');
   }
+}
+
+Future<dynamic> productsView() async {
+  var dio = testDioReturn();
+  var response = await dio.get('/flea/get_fleas');
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    //print('response.data : $data');
+    print('data[\'data\']: ${data['fleas']}');
+    return data['fleas'];
+  }
+  return null;
+}
+
+Future<dynamic> productDetaileView(int id) async {
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  var response = await dio.get('/flea/get_flea_by_id', queryParameters: {
+    "id": id,
+  });
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data: $data');
+    return data;
+  }
+  return null;
 }

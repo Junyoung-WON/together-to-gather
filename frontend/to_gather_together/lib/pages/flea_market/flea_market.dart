@@ -35,11 +35,9 @@ class _FleaMarketState extends State<FleaMarket> {
   }
 
   void _onCategoryTap(String category) async {
-    var predictedPrice = await pricePredictor(category);
     Navigator.of(context).push(MaterialPageRoute(
         builder: (context) => ProductRegistration(
               category: category,
-              predictedPrice: predictedPrice,
             )));
   }
 
@@ -134,11 +132,12 @@ class _FleaMarketState extends State<FleaMarket> {
               itemCount: snapshot.data!.length,
               itemBuilder: (context, index) {
                 final product = snapshot.data![index];
-
-                // 판매 상태에 따른 텍스트 표시
                 String saleStatus = product.isSold ? "판매완료" : "판매중";
 
-                return Card(
+                return InkWell(
+                  onTap: () async {
+                    var productDetail = await productDetaileView(product.id);
+                  },
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
@@ -173,6 +172,11 @@ class _FleaMarketState extends State<FleaMarket> {
                                       : Colors.green,
                                 ),
                               ),
+                              // Text(product.category,
+                              // style: TextStyle(
+                              //   color: Colors.blue,
+                              // ),
+                              // )
                             ],
                           ),
                         ),
