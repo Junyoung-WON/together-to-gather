@@ -7,6 +7,8 @@ from module import fleaMarket_sql as sql
 import os
 from datetime import datetime
 import base64
+import joblib
+from scipy.sparse import hstack
 
 blue_flea = Blueprint("fleaMarket", __name__, url_prefix="/flea")
 
@@ -17,9 +19,27 @@ def get_price():
     category = request.form['category']
     content = request.form['content']
 
-    print(category)
-    result = 1000 # 추후 머신러닝으로 가격 예측 코드 추가
-    return make_response(jsonify({"price":result}), 200)
+    # Load the vectorizers and encoder
+    tfidf_vectorizer_title = joblib.load('file/model/tfidf_vectorizer_title.joblib')
+    tfidf_vectorizer_product_name = joblib.load('file/model/tfidf_vectorizer_product_name.joblib')
+    tfidf_vectorizer_content = joblib.load('file/model/tfidf_vectorizer_content.joblib')
+    onehot_encoder_category = joblib.load('file/model/onehot_encoder_category.joblib')
+
+    # Transform the data
+    title_vectorized = tfidf_vectorizer_title.transform([title])
+    product_name_vectorized = tfidf_vectorizer_product_name.transform([product_name])
+    content_vectorized = tfidf_vectorizer_content.transform([content])
+    category_encoded = onehot_encoder_category.transform([[category]])
+
+    # Load the model
+    model = joblib.load('file/model/price_model.joblib')
+
+    combined_features = hstack((title_vectorized, product_name_vectorized, content_vectorized, category_encoded))
+
+    predicted_price = model.predict(combined_features)
+    price = round(predicted_price[0] / 100) * 100
+
+    return make_response(jsonify({"price":price}), 200)
 
 @blue_flea.route('/upload_flea', methods=['POST'])
 @jwt_required()
