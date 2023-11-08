@@ -1,0 +1,59 @@
+import pymysql
+
+from module import config
+
+def db_connector():
+    db_config = config.db
+    db = pymysql.connect(host=db_config['host'], port=db_config['port'], user=db_config['user'], passwd=db_config['passwd'], db=db_config['database'], charset='utf8')
+    return db
+
+def get_nickname(user_id,authType):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select nickname from user where id = %s and authType = %s;"
+        cursor.execute(query,(user_id,authType))
+        result = cursor.fetchall()
+        db.commit()
+        db.close()
+        return result
+
+def save_post(user_id,authType,nickname,title,content):
+    db = db_connector()
+    with db.cursor() as cursor:
+        likes = 0
+        query = "insert into post(user_id,authType,nickname,title,content,likes)values (%s, %s, %s,%s,%s,%s)"
+        cursor.execute(query,(user_id,authType,nickname,title,content,likes))
+        #result = cursor.fetchall()
+        db.commit()
+        db.close()
+
+def get_posts(post_id):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "SELECT * FROM post WHERE post_id >= %s ORDER BY post_id ASC LIMIT 20;"
+        cursor.execute(query,post_id)
+        result = cursor.fetchall()
+        db.commit()
+        db.close()
+        return result
+
+def get_profileImage(user_id,authType):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select profileImage from user where id = %s and authType = %s;"
+        cursor.execute(query,(user_id,authType))
+        result = cursor.fetchall()
+        db.commit()
+        db.close()
+        return result
+
+def view_post(post_id):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select * from post where post_id = %s;"
+        cursor.execute(query,post_id)
+        result = cursor.fetchall()
+        db.commit()
+        db.close()
+        return result
+
