@@ -32,12 +32,14 @@ def posting():
 def get_post():
     try:
         post_id = request.args.get('post_id')
+        search = request.args.get('search')
         print(post_id)
+        print(search=='')
         #user_id = get_jwt_identity()
         #authType = request.headers.get('authType')
         #nickname = sql.get_nickname(user_id,authType)[0][0]
         #print(nickname)
-        result = sql.get_posts(post_id)
+        result = sql.get_posts(post_id,search)
         print(result)
         columns = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
         data_list = []
