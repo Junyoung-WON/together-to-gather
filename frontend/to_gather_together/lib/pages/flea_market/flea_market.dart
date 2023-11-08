@@ -1,23 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/http.dart';
 import 'package:to_gather_together/pages/flea_market/product_registration.dart';
+import 'Product.dart';
+import 'package:intl/intl.dart';
 
 class FleaMarket extends StatefulWidget {
   @override
   _FleaMarketState createState() => _FleaMarketState();
 }
 
-void _navigateAndDisplaySelection(BuildContext context) async {
-  final result = await Navigator.of(context).push(MaterialPageRoute(
-    builder: (context) => ProductRegistration(
-      category: '',
-    ),
-  ));
-
-  // 상태가 변화하는 코드를 작성해야함 !!!!!
-}
-
 class _FleaMarketState extends State<FleaMarket> {
+  late Future<List<Product>> _productsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _productsFuture = _loadProducts();
+  }
+
+  Future<List<Product>> _loadProducts() async {
+    var response = await productsView(); // productsView 함수로부터 데이터를 받아옴
+    print('서버 응답: $response'); // 서버 응답 로그 출력
+    if (response != null) {
+      // 서버에서 받은 데이터를 사용하여 _products 리스트를 생성하고 반환합니다.
+      var products = List<Product>.from(
+        response.map((item) => Product.fromJson(item)).toList(),
+      );
+      print('생성된 _products 리스트: $products'); // 생성된 _products 리스트 로그 출력
+      return products;
+    } else {
+      print('서버에서 null 응답을 받음, 빈 리스트 반환'); // 서버로부터 null 응답을 받았을 경우 로그 출력
+    }
+    return []; // 에러가 발생하면 빈 리스트를 반환할 수 있습니다.
+  }
+
   void _onCategoryTap(String category) async {
     var predictedPrice = await pricePredictor(category);
     Navigator.of(context).push(MaterialPageRoute(
@@ -94,27 +110,79 @@ class _FleaMarketState extends State<FleaMarket> {
         backgroundColor: Colors.white,
         title: Text('플리마켓', style: TextStyle(color: Colors.black)),
       ),
-      body: ListView.separated(
-        separatorBuilder: (context, index) {
-          return Divider(
-            height: 1,
-            thickness: 1.5,
-            indent: 10,
-            endIndent: 10,
-          );
-        },
-        itemCount: 15,
-        itemBuilder: (context, index) {
-          // 실제 데이터 모델을 사용하여 리스트 타일을 구성하세요.
-          return ListTile(
-            leading: Icon(Icons.image), // 여기에 실제 이미지 위젯을 사용하세요.
-            title: Text('상품명 $index'), // 데이터에 따라 변경
-            subtitle: Text('상세 정보'), // 데이터에 따라 변경
-            trailing: Text('${index + 1}만원'), // 데이터에 따라 변경
-            onTap: () {
-              // TODO: 상품 상세 페이지로 이동하는 로직을 추가하세요.
-            },
-          );
+      body: FutureBuilder<List<Product>>(
+        future: _productsFuture, // FutureBuilder에 Future를 연결합니다.
+        builder: (BuildContext context, AsyncSnapshot<List<Product>> snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            // 데이터 로딩 중인 경우 로딩 인디케이터를 표시합니다.
+            return Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            // 에러가 발생한 경우 에러 메시지를 표시합니다.
+            return Center(child: Text('오류가 발생했습니다: ${snapshot.error}'));
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            // 데이터가 없는 경우 메시지를 표시합니다.
+            return Center(child: Text('상품이 없습니다.'));
+          } else {
+            // 데이터가 있는 경우 ListView를 빌드합니다.
+            return ListView.separated(
+              separatorBuilder: (context, index) => Divider(
+                height: 1,
+                thickness: 1.5,
+                indent: 10,
+                endIndent: 10,
+              ),
+              itemCount: snapshot.data!.length,
+              itemBuilder: (context, index) {
+                final product = snapshot.data![index];
+
+                // 판매 상태에 따른 텍스트 표시
+                String saleStatus = product.isSold ? "판매완료" : "판매중";
+
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      children: <Widget>[
+                        // 이미지 표시
+                        Image.memory(
+                          product.imageBytes,
+                          width: 100, // 이미지 크기 조정
+                          height: 100,
+                        ),
+                        // 가로 간격
+                        SizedBox(width: 10),
+                        // 상품 정보 표시
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                product.title,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text('${product.price}원'),
+                              Text(product.timeStamp),
+                              Text(
+                                saleStatus,
+                                style: TextStyle(
+                                  color: product.isSold
+                                      ? Colors.red
+                                      : Colors.green,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          }
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
