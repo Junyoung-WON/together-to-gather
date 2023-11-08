@@ -53,6 +53,7 @@ def get_flea():
         flea['price'] = result[4]
         flea['time_stamp'] = result[5].strftime('%m월%d일%H시%M분')
         flea['is_sold'] = result[6]
+        flea['category'] = result[7]
         fleas.append(flea)
 
     return make_response(jsonify({'fleas': fleas}), 200, {'Content-Type': 'application/json'})
