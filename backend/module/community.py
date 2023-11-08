@@ -85,7 +85,17 @@ def view_post():
         keys = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
         data_dict = dict(zip(keys, row_data))
         print(data_dict)
-        result = [data_dict] # 여기에 댓글도 넣어야 함
+
+        comments = sql.get_comment(post_id)
+        columns = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
+        data_list = []
+        for row in comments:
+            row_data = dict(zip(columns, row))
+            # datetime 객체를 문자열로 변환합니다.
+            row_data['timeStamp'] = row_data['timeStamp'].strftime('%Y-%m-%d %H:%M:%S')
+            data_list.append(row_data)
+
+        result = [data_dict,data_list] # 여기에 댓글도 넣어야 함
         return make_response(result, 200)
     except:
         return make_response({'check':'error'},400)
@@ -99,12 +109,13 @@ def commenting():
         user_id = get_jwt_identity()
         authType = request.headers.get('authType')
         nickname = sql.get_nickname(user_id,authType)[0][0]
-        title = param['title']
+        post_id = param['post_id']
         content = param['content']
         #likes = 0
-        print(user_id,authType,nickname,title,content)
-        sql.save_post(user_id,authType,nickname,title,content)
+        print(post_id,user_id,authType,nickname,content)
+        sql.save_comment(post_id,user_id,authType,nickname,content)
         #return {'check':'success'}
         return make_response({'check':'success'}, 200)
     except:
         return make_response({'check':'error'}, 200)
+
