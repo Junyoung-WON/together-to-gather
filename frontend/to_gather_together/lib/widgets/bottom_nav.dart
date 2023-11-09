@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class Bottom extends StatelessWidget {
-  const Bottom({super.key});
+  final TabController controller;
+  const Bottom({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -10,6 +11,7 @@ class Bottom extends StatelessWidget {
       child: Container(
         height: 80, // 바텀바의 높이를 70으로 변경
         child: TabBar(
+          controller: controller,
           labelColor: Colors.black,
           unselectedLabelColor: Colors.blue,
           indicatorColor: Colors.transparent,

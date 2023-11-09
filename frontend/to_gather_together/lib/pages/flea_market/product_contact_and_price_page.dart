@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:to_gather_together/http/http.dart';
 import 'package:to_gather_together/pages/flea_market/flea_market.dart';
+import 'package:to_gather_together/pages/main_page.dart';
 
 class ProductContactAndPricePage extends StatefulWidget {
   final String category, title, productName, description;
@@ -111,9 +112,11 @@ class _ProductContactAndPricePageState
                       _imageFile!,
                       widget.productName,
                     );
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => FleaMarket()),
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) => MainPage(initialPageIndex: 1),
+                      ),
+                      (Route<dynamic> route) => false,
                     );
                   } catch (e) {
                     print('Failed to send product: $e');

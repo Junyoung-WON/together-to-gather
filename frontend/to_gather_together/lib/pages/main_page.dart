@@ -6,32 +6,47 @@ import 'package:to_gather_together/widgets/bottom_nav.dart';
 import 'package:to_gather_together/pages/flea_market/flea_market.dart';
 
 class MainPage extends StatefulWidget {
-  const MainPage({super.key});
+  final int initialPageIndex;
+  const MainPage({super.key, this.initialPageIndex = 0});
 
   @override
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
-  late TabController controller;
+class _MainPageState extends State<MainPage>
+    with SingleTickerProviderStateMixin {
+  late TabController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TabController(
+        vsync: this, length: 5, initialIndex: widget.initialPageIndex);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-        title: "test",
-        home: DefaultTabController(
-            length: 5,
-            child: Scaffold(
-              body: TabBarView(
-                  physics: NeverScrollableScrollPhysics(),
-                  children: <Widget>[
-                    Container(),
-                    FleaMarket(),
-                    PolylineMap(), //walk
-                    Container(),
-                    Container()
-                  ]),
-              bottomNavigationBar: Bottom(),
-            )));
+    return Scaffold(
+      body: TabBarView(
+        controller: _controller,
+        physics: NeverScrollableScrollPhysics(),
+        children: <Widget>[
+          Container(), // 첫 번째 탭 컨텐츠
+          FleaMarket(),
+          PolylineMap(), //walk
+          Container(), // 네 번째 탭 컨텐츠
+          Container() // 다섯 번째 탭 컨텐츠
+        ],
+      ),
+      bottomNavigationBar: Bottom(
+        controller: _controller,
+      ),
+    );
   }
 }
