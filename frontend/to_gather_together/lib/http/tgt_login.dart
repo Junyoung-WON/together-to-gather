@@ -16,7 +16,7 @@ import 'dart:io';
 // 우선 따로 구현해보자
 
 // Dio에 대한 옵션 설정 및 객체 생성
-var options = BaseOptions(baseUrl: 'http://211.57.200.6:5000/user');
+var options = BaseOptions(baseUrl: 'http://211.57.200.6:5001/user');
 var dio = Dio(options);
 
 // 투개더 토큰으로 서버 로그인 시도
