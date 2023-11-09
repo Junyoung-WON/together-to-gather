@@ -78,15 +78,15 @@ def view_post():
         param = request.get_json()
         post_id = param['post_id']
         post = sql.view_post(post_id)[0]
-        print(post)
+        #print(post)
 
         row_data = list(post)
         
         row_data[6] = row_data[6].strftime('%Y-%m-%d %H:%M:%S')
-        print(row_data)
+        #print(row_data)
         keys = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
         data_dict = dict(zip(keys, row_data))
-        print(data_dict)
+        #print(data_dict)
 
         comments = sql.get_comment(post_id)
         columns = ['comment_id','post_id','user_id','authType','nickname','content','timeStamp']
@@ -98,6 +98,7 @@ def view_post():
             data_list.append(row_data)
 
         result = [data_dict,data_list] # 여기에 댓글도 넣어야 함
+        print(result)
         return make_response(result, 200)
     except:
         return make_response({'check':'error'},400)
