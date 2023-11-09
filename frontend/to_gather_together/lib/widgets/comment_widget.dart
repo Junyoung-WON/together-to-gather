@@ -26,28 +26,30 @@ class _CommentWidgetState extends State<CommentWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: EdgeInsets.all(8.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(10.0))
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 프로필 사진과 이름
           Text(
             widget.comment.user,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
     
           // 댓글 내용
           Text(
             widget.comment.content,
-            style: TextStyle(fontSize: 16),
+            style: TextStyle(fontSize: 12),
           ),
     
           // 등록 시간과 좋아요 개수
           Text(
             widget.comment.regDate,
-            style: TextStyle(fontSize: 16),
+            style: TextStyle(fontSize: 10),
           ),
         ],
       ),

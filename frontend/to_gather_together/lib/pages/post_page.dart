@@ -115,11 +115,16 @@ class _PostPageState extends State<PostPage> {
                                 Text(
                                   writer,
                                   style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.bold),
                                 ),
-                                Text(regDate),
-                              ],
+                                Text(
+                                  regDate,
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                  ),
+                                ),
+                              ]
                             )
                           ],
                         ),
@@ -131,11 +136,18 @@ class _PostPageState extends State<PostPage> {
                           child: Text(
                             content,
                             textAlign: TextAlign.start,
-                          ),
+                            style: TextStyle(
+                              fontSize: 16
+                            ),
+                            ),
                         ),
 
                         // 좋아요 버튼
 
+                        Divider(
+                          height: 1,
+                          thickness: 2,
+                        ),
                         // 댓글 내용
                         CommentsViewWidget(commentsData: commentsData)
                       ],

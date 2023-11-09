@@ -60,20 +60,21 @@ class _CommentsViewWidgetState extends State<CommentsViewWidget> {
           replacement: Center(
             child: Text('아직 댓글이 없습니다!'),
           ),
-          child: Container(
-            child: ListView.separated(
-              itemCount: comments.length,
-              itemBuilder: (context, index) {
-                return CommentWidget(comment: comments[index]);
-              },
-              separatorBuilder: (context, index) => Divider(
-                height: 1,
-                thickness: 1.5,
-                indent: 10,
-                endIndent: 10,
-              ),
-            ),
-          ),
+          child: Column(
+            children: comments.map((comment) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                CommentWidget(comment: comment),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 10,
+                  endIndent: 10,
+                ),
+              ],
+              );
+            }).toList()),
         ),
       ],
     );
