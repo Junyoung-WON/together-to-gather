@@ -89,7 +89,7 @@ def view_post():
         print(data_dict)
 
         comments = sql.get_comment(post_id)
-        columns = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
+        columns = ['comment_id','post_id','user_id','authType','nickname','content','timeStamp']
         data_list = []
         for row in comments:
             row_data = dict(zip(columns, row))
