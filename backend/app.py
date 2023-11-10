@@ -8,6 +8,7 @@ from module import walkingTrail
 from module import fleaMarket
 from module import community
 from module import mypage
+from module import calendar
 
 from ultralytics import YOLO 
 import pymysql
@@ -18,6 +19,7 @@ import json
 import os
 import re
 import cv2
+from konlpy.tag import Okt
 
 app = Flask(__name__)
 app.config['JWT_SECRET_KEY'] = config.jwt_key
@@ -211,8 +213,13 @@ def register_blueprints():
     app.register_blueprint(fleaMarket.blue_flea)
     app.register_blueprint(community.blue_community)
     app.register_blueprint(mypage.blue_mypage)
+    app.register_blueprint(calendar.blue_calendar)
 
 if __name__ == "__main__":
     register_blueprints()
+    # Define the tokenizer function using Okt
+    def tokenize_korean_text(text):
+        okt = Okt()
+        return okt.morphs(text, stem=True)
     app.run(host="0.0.0.0", debug=True, port=5001)
     
