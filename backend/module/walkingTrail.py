@@ -197,6 +197,8 @@ def get_directions(latitude, longitude, near_lat, near_long):
     if response.status_code == 200:
         directions = json.loads(response.text)
     
+    print(f"directions = {directions}")
+
     coordinates = []
     for feature in directions['features']:
         geometry = feature['geometry']
