@@ -14,7 +14,7 @@ def get_dogInfo(user_id,authType):
         cursor.execute(query,(user_id,authType))
         result = cursor.fetchall()[0][0]
         #print(result)
-        query = "select dogNm,sexNm,kindNm,size,age,personality from dogInfo where dogRegNo = %s;"
+        query = "select dogRegNo,dogNm,sexNm,kindNm,size,age,personality from dogInfo where dogRegNo = %s;"
         cursor.execute(query,result)
         result = cursor.fetchall()[0]
         #result

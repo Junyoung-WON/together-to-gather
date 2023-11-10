@@ -24,7 +24,7 @@ def get_mypage():
         doginfo = mypage_sql.get_dogInfo(user_id,authType)
         doginfo = list(doginfo)
         print(doginfo)
-        keys = ['dogNm','sexNm','kindNm','size','age','personality']
+        keys = ['dogRegNo','dogNm','sexNm','kindNm','size','age','personality']
         doginfo = dict(zip(keys, doginfo))
         tmps = list(mypage_sql.get_mypost(user_id,authType))
         posts = []
