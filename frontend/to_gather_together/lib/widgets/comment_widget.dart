@@ -28,6 +28,7 @@ class _CommentWidgetState extends State<CommentWidget> {
     return Container(
       padding: EdgeInsets.all(8.0),
       decoration: BoxDecoration(
+        color: Colors.white60,
         borderRadius: BorderRadius.all(Radius.circular(10.0))
       ),
       child: Column(
