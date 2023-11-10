@@ -8,7 +8,7 @@ from module import walkingTrail
 from module import fleaMarket
 from module import community
 from module import mypage
-from module import calendar
+from backend.module import calendar_api
 
 from ultralytics import YOLO 
 import pymysql
@@ -213,7 +213,7 @@ def register_blueprints():
     app.register_blueprint(fleaMarket.blue_flea)
     app.register_blueprint(community.blue_community)
     app.register_blueprint(mypage.blue_mypage)
-    app.register_blueprint(calendar.blue_calendar)
+    app.register_blueprint(calendar_api.blue_calendar)
 
 if __name__ == "__main__":
     register_blueprints()
