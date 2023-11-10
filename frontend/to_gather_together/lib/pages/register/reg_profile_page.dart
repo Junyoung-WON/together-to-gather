@@ -50,7 +50,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
             // mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Padding(
-                padding: EdgeInsets.only(top:20.0, bottom: 10.0),
+                padding: EdgeInsets.only(top:40.0, bottom: 10.0),
                 child: Text(
                   '프로필 사진을 등록합니다.',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -65,7 +65,7 @@ class _RegProfilePageState extends State<RegProfilePage> {
                       onPressed: () async {
                         await _getPhotoLibraryImage();
                       },
-                      child: Text('사진 선택'),
+                      child: Text('사진 선택하기'),
                     ),
                     ElevatedButton(
                       onPressed: () async {
@@ -78,13 +78,16 @@ class _RegProfilePageState extends State<RegProfilePage> {
                         //   // imageQuality: 30, // 이미지 크기 압축을 위해 퀄리티를 30으로 낮춤.
                         // );
                       },
-                      child: Text('사진 촬영'),
+                      child: Text('사진 촬영하기'),
                     ),
                   ],
                 ),
               ),
               if (selectImage != null)
                 Container(
+                  margin: EdgeInsets.only(bottom: 20),
+                  height: 200,
+                  width: 200,
                   decoration: BoxDecoration(
                     shape: BoxShape.rectangle,
                     border: Border.all(
@@ -95,14 +98,14 @@ class _RegProfilePageState extends State<RegProfilePage> {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10.0),
+                padding: const EdgeInsets.symmetric(vertical: 20.0),
                 child: ElevatedButton(
                   onPressed: () async {
                     if (selectImage != null) {
                       // 이미지의 값을 이미지의 경로로 변경
                       dynamic sendData = selectImage!.path;
                       // 데이터를 서버로 보내기 위해 FormData 형식으로 변경
-                      // 'file'는 서버에서 요구하는 key값
+                      // 'file'은 서버에서 요구하는 key값
                       var formData = FormData.fromMap(
                           {'file': await MultipartFile.fromFile(sendData)});
                       var response = await sendProfileImage(formData);
@@ -117,6 +120,18 @@ class _RegProfilePageState extends State<RegProfilePage> {
                                     MaterialPageRoute(
                                       builder: (context) => MainPage(),
                                     ));
+                      } else if(response['check'] == 'fail') {
+                        // 이미지 업로드 실패
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text('회원가입이 거부되었습니다.\n다른 강아지 사진을 선택해주세요.'),
+                          duration: Duration(seconds: 4),
+                        ));
+                      } else {
+                        // error
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text('오류가 발생하였습니다.\n잠시 후 다시 시도해주세요.'),
+                          duration: Duration(seconds: 4),
+                        ));
                       }
                     } else {
                       // 이미지 파일이 없음

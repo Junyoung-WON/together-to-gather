@@ -1,35 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/calendar/calendar.dart';
+import 'package:to_gather_together/pages/flea_market/product_registration.dart';
 import 'package:to_gather_together/pages/community_page.dart';
-import 'package:to_gather_together/pages/polyline_map.dart';
+import 'package:to_gather_together/pages/walking/walk_together.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
+import 'package:to_gather_together/pages/flea_market/flea_market.dart';
 
 class MainPage extends StatefulWidget {
-  const MainPage({super.key});
+  final int initialPageIndex;
+  const MainPage({super.key, this.initialPageIndex = 0});
 
   @override
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
-  late TabController controller;
+class _MainPageState extends State<MainPage>
+    with SingleTickerProviderStateMixin {
+  late TabController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TabController(
+        vsync: this, length: 5, initialIndex: widget.initialPageIndex);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-        title: "test",
-        home: DefaultTabController(
-            length: 5,
-            child: Scaffold(
-              body: TabBarView(
-                  physics: NeverScrollableScrollPhysics(),
-                  children: <Widget>[
-                    CommunityPage(),
-                    Container(),
-                    PolylineMap(), //walk
-                    Container(),
-                    Container()
-                  ]),
-              bottomNavigationBar: Bottom(),
-            )));
+    return Scaffold(
+      body: TabBarView(
+        controller: _controller,
+        physics: NeverScrollableScrollPhysics(),
+        children: <Widget>[
+          CommunityPage(),
+          FleaMarket(),
+          PolylineMap(), //walk
+          Container(), // 네 번째 탭 컨텐츠
+          PhotoCalendar() // 다섯 번째 탭 컨텐츠
+        ],
+      ),
+      bottomNavigationBar: Bottom(
+        controller: _controller,
+      ),
+    );
   }
 }

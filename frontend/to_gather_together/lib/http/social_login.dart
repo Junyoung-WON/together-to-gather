@@ -26,7 +26,7 @@ Future<dynamic> signInWithKakao() async {
     var options = BaseOptions(
       headers: {
         HttpHeaders.authorizationHeader: token.accessToken,
-        },
+      },
     );
     var dio = Dio(options);
     const String kakaoOauthUrl = 'http://211.57.200.6:5001/user/kakao_oauth';
@@ -62,7 +62,7 @@ Future<dynamic> signInWithNaver() async {
       var options = BaseOptions(
         headers: {
           HttpHeaders.authorizationHeader: token.accessToken,
-          },
+        },
       );
       var dio = Dio(options);
       const String naverOauthUrl = 'http://211.57.200.6:5001/user/naver_oauth';

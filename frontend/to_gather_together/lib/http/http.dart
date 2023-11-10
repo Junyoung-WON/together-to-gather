@@ -105,22 +105,243 @@ Future<dynamic> sendLocations(dynamic locations) async {
   return null;
 }
 
-// 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude)
-Future<dynamic> viewRecommendedTrail(String trailId, dynamic myLocation) async {
-  var dio = await initDio();
 
+// 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude) 이걸 맵에 표시
+Future<dynamic> viewRecommendedTrail(String trail, dynamic myLocation) async {
+  var dio = await initDio();
+  var trailId = int.parse(trail);
+  var latitude = (myLocation[0]['latitude']);
+  var longitude = (myLocation[0]['longitude']);
+  print("$trailId : $myLocation");
   var response = await dio!.get('/walkingTrail/view', queryParameters: {
     "trailId": trailId,
-    "latitude": myLocation['latitude'],
-    "longitude": myLocation['longitude'],
+    "latitude": latitude,
+    "longitude": longitude,
   });
 
   print('status code : ${response.statusCode}');
   // 전송 성공 시
   if (response.statusCode == 200) {
     var data = response.data;
+    print("@@@@@@@@@@@@@@이게 데이터 온거임@@@@@@@@@@@@@@@");
+    print('response.data : $data');
+    return data['coordinateList'];
+  }
+  return null;
+}
+
+// 사용자가 요구하는 산책로 추천 키워드를 서버로 전송하는 http
+Future<dynamic> sendKeyword(
+    dynamic keywords, dynamic myLocation, Function processResponseData) async {
+  var dio = testDioReturn();
+  var latitude = (myLocation[0]['latitude']);
+  var longitude = (myLocation[0]['longitude']);
+  var response = await dio.post('/walkingTrail/recommend', data: {
+    "keywords": keywords,
+    "latitude": latitude,
+    "longitude": longitude
+  });
+  print('status code : ${response.statusCode}');
+  // 전송 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    await processResponseData(data);
+    return data['coordinate_list'];
+  }
+  return null;
+}
+
+// 사용자가 추천 산책로를 사용한 후 평점을 서버로 전송하는 http
+Future<dynamic> sendStarRating(String trailId, double rating) async {
+  var dio = testDioReturn();
+  var response = await dio
+      .post('/walkingTrail/eval', data: {"trailId": trailId, "vote": rating});
+  print('status code : ${response.statusCode}');
+  // 전송 성공 시
+  if (response.statusCode == 200) {
+    var data = response.data;
     print('response.data : $data');
     return data['coordinate_list'];
+  }
+  return null;
+}
+
+Future<dynamic> pricePredictor(
+    String category, String title, String product_name, String content) async {
+  var dio = testDioReturn();
+  FormData formData = FormData.fromMap({
+    "category": category,
+    "title": title,
+    "product_name": product_name,
+    'content': content,
+  });
+  var response = await dio.post('/flea/get_price', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['price'];
+  }
+  return null;
+}
+
+Future<dynamic> sendProduct(String contact, String title, String content,
+    String category, int price, XFile item_image, String product_name) async {
+  // 토큰이 포함된 Dio 인스턴스를 가져옵니다.
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  String fileName = item_image.name; // 파일의 이름을 가져옴
+
+  // 이미지를 MultipartFile로 변환
+  MultipartFile multipartFile = await MultipartFile.fromFile(
+    item_image.path,
+    filename: fileName,
+    contentType: MediaType('image', 'png'), // PNG 형식을 지정
+  );
+
+  // FormData 생성
+  FormData formData = FormData.fromMap({
+    "contact": contact,
+    "title": title,
+    "content": content,
+    "category": category,
+    "price": price,
+    "item_image": multipartFile, // MultipartFile 추가
+    "product_name": product_name,
+  });
+
+  // 서버에 POST 요청
+  var response = await dio.post('/flea/upload_flea', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data; // 서버 응답 반환
+  } else {
+    throw Exception('Failed to upload product');
+  }
+}
+
+Future<dynamic> productsView() async {
+  var dio = testDioReturn();
+  var response = await dio.get('/flea/get_fleas');
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    //print('response.data : $data');
+    print('data[\'data\']: ${data['fleas']}');
+    return data['fleas'];
+  }
+  return null;
+}
+
+Future<dynamic> productDetaileView(int id) async {
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  var response = await dio.get('/flea/get_flea_by_id', queryParameters: {
+    "id": id,
+  });
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data: $data');
+    return data;
+  }
+  return null;
+}
+
+Future<dynamic> productSalesStatus(int id) async {
+  var dio = testDioReturn();
+
+  FormData formData = FormData.fromMap({
+    "id": id,
+  });
+  var response = await dio.post('/flea/soldout_flea', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['message'];
+  }
+  return null;
+}
+
+Future<dynamic> viewCalendarList() async {
+  var dio = await initDio(); // await 키워드를 추가하여 완료를 기다립니다.
+  if (dio != null) {
+    // Dio 객체가 null이 아닌 경우에만 요청을 진행합니다.
+    var response = await dio.get('/calendar/get');
+    if (response.statusCode == 200) {
+      print("성공");
+      return response.data;
+    }
+  } else {
+    print('Dio 객체가 null입니다. 토큰을 확인하세요.');
+  }
+  return null; // 오류가 발생하거나 Dio 객체가 null인 경우 null을 반환합니다.
+}
+
+Future<dynamic> sendCalendarPhoto(
+    String content, XFile image, String time_stamp) async {
+  // 토큰이 포함된 Dio 인스턴스를 가져옵니다.
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  String fileName = image.name; // 파일의 이름을 가져옴
+
+  // 이미지를 MultipartFile로 변환
+  MultipartFile multipartFile = await MultipartFile.fromFile(
+    image.path,
+    filename: fileName,
+    contentType: MediaType('image', 'png'), // PNG 형식을 지정
+  );
+
+  // FormData 생성
+  FormData formData = FormData.fromMap({
+    "content": content,
+    "image": multipartFile, // MultipartFile 추가
+    "time_stamp": time_stamp,
+  });
+
+  // 서버에 POST 요청
+  var response = await dio.post('/calendar/upload', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data; // 서버 응답 반환
+  } else {
+    throw Exception('Failed to upload product');
+  }
+}
+
+Future<dynamic> viewDetailCalendar(String time_stamp) async {
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  var response = await dio.get('/calendar/get_by_timestamp', queryParameters: {
+    "time_stamp": time_stamp,
+  });
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data: $data');
+    return data;
   }
   return null;
 }

@@ -4,18 +4,11 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:geolocator/geolocator.dart';
 import 'package:to_gather_together/http/http.dart';
+import 'package:to_gather_together/pages/walking/star_rating_page.dart';
+import 'package:to_gather_together/widgets/checkbox_list.dart';
 import 'package:to_gather_together/widgets/custom_button.dart';
 
-List<List<double>> coordinates = [
-  [35.8389002, 128.7519774],
-  [35.8388531, 128.7519054],
-  [35.8388555, 128.7518975],
-  [35.8388598, 128.7518993],
-  [35.8388585, 128.7518928],
-  [35.8388585, 128.7518927],
-  [35.838852, 128.7518107],
-  [35.8389249, 128.7519999]
-];
+List<List<double>> coordinates = [];
 
 List<LatLng> suggestionMap = coordinates
     .map((coordinate) => LatLng(coordinate[0], coordinate[1]))
@@ -29,17 +22,67 @@ class PolylineMap extends StatefulWidget {
 }
 
 class PolylineMapState extends State<PolylineMap> {
+  String? selectedTrailId;
   GoogleMapController? _controller;
   StreamSubscription<Position>? _positionStreamSubscription;
   String? _mapStyle;
-  double? _currentLatitude;
-  double? _currentLongitude;
   List<Map<String, dynamic>> locations = [];
   Set<Polyline> _polylines = {};
   bool _isWalking = false;
-
+  List<int> trailIdList = [];
+  List<String> newkeywordList = [];
+  List<String> keywords = [];
+  bool hasUserSelectedPath = false; //사용자가 추천경로 버튼을 눌렀는지 확인
+  List<Map<String, dynamic>> mylocation = [];
+  Map<String, bool> keywordList = {
+    '도로': false,
+    '큰도로': false,
+    '숲': false,
+    '공원': false,
+    '운동장': false,
+    '주거지역': false,
+    '물': false,
+    '건물': false,
+    '학교': false,
+  };
   Future<void> _loadMapStyles() async {
     _mapStyle = await rootBundle.loadString('assets/map_styles.txt');
+  }
+
+  Future<void> processResponseData(dynamic data) async {
+    List<dynamic> recommendedPaths = data['recommended'];
+    List<int> pathNumbers = [];
+    List<List<String>> pathKeywords = [];
+
+    for (var path in recommendedPaths) {
+      int trailId = path[0];
+      pathNumbers.add(trailId);
+
+      List<String> keywords = [];
+      for (int i = 1; i < path.length; i++) {
+        keywords.add(path[i]);
+      }
+      pathKeywords.add(keywords);
+
+      trailIdList.add(trailId);
+      newkeywordList.add(keywords[0]);
+    }
+
+    print('Trail IDs: $trailIdList');
+    print('First keyword of each path: $keywordList');
+  }
+
+  Future<void> getCurrentLocation() async {
+    LocationPermission permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse) {
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
+      mylocation.add({
+        'latitude': position.latitude,
+        'longitude': position.longitude,
+      });
+    }
   }
 
   void getLocation() async {
@@ -54,7 +97,7 @@ class PolylineMapState extends State<PolylineMap> {
         CameraUpdate.newCameraPosition(
           CameraPosition(
             target: LatLng(position.latitude, position.longitude),
-            zoom: 20,
+            zoom: 18.5,
           ),
         ),
       );
@@ -70,9 +113,6 @@ class PolylineMapState extends State<PolylineMap> {
       }).listen((position) {
         print(position);
         setState(() {
-          _currentLatitude = position.latitude;
-          _currentLongitude = position.longitude;
-
           if (_isWalking) {
             locations.add({
               'latitude': position.latitude,
@@ -86,7 +126,7 @@ class PolylineMapState extends State<PolylineMap> {
             CameraUpdate.newCameraPosition(
               CameraPosition(
                 target: LatLng(position.latitude, position.longitude),
-                zoom: 20,
+                zoom: 18.5,
               ),
             ),
           );
@@ -113,6 +153,29 @@ class PolylineMapState extends State<PolylineMap> {
     });
   }
 
+  void updateCoordinates(String trailId) async {
+    var trailData = await viewRecommendedTrail(trailId, mylocation);
+    print('@@@@@@@@@@@제발 좀  동작해라 $trailData');
+    if (trailData != null) {
+      selectedTrailId = trailId;
+      setState(() {
+        // Added setState() here
+        hasUserSelectedPath = true;
+        coordinates = trailData
+            .map((e) => e.cast<double>())
+            .toList()
+            .cast<List<double>>();
+
+        print('@@@@@@@@@@@ 하나하나 다 확인해보자 $coordinates');
+        suggestionMap = coordinates
+            .map((coordinate) => LatLng(coordinate[0], coordinate[1]))
+            .toList();
+        print('@@@@@@@@@@@ 이 중에 하나는 나오겠지 $suggestionMap');
+        _addSuggestedPolyline();
+      });
+    }
+  }
+
   // This function draws a suggested polyline on the map.
   void _addSuggestedPolyline() {
     Polyline polyline = Polyline(
@@ -121,6 +184,7 @@ class PolylineMapState extends State<PolylineMap> {
       points: suggestionMap, // Changed to use suggestionMap
     );
 
+    print('진짜 이게 똑바로 맞으면 동기화 문제일 수도 ? $polyline');
     setState(() {
       _polylines.add(polyline);
     });
@@ -149,11 +213,47 @@ class PolylineMapState extends State<PolylineMap> {
         actions: <Widget>[
           TextButton(
             onPressed: () {
-              print("Recommended trails button pressed");
-              _addSuggestedPolyline();
+              showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                        title: Text('키워드 선택'),
+                        content: SizedBox(
+                          height: 250,
+                          child: SingleChildScrollView(
+                            child: CheckboxList(
+                              initialKeywords: keywordList,
+                              onSelectedKeywordsChange: (selectedKeywords) {
+                                keywords = selectedKeywords;
+                              },
+                            ),
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () async {
+                              keywords = [];
+                              for (var key in keywordList.keys) {
+                                if (keywordList[key]!) {
+                                  keywords.add(key);
+                                }
+                              }
+                              await getCurrentLocation();
+                              await sendKeyword(
+                                  keywords, mylocation, processResponseData);
+                              setState(() {});
+                              Navigator.pop(context);
+                            },
+                            child: Text('확인'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, '닫기'),
+                            child: Text('닫기'),
+                          ),
+                        ],
+                      ));
             },
             child: Text(
-              'Recommendations for trails',
+              '산책 키워드 선택',
               style: TextStyle(color: Colors.black),
             ),
           ),
@@ -167,24 +267,39 @@ class PolylineMapState extends State<PolylineMap> {
                     children: [
                       SizedBox(height: 40),
                       CustomButton(
-                        onPressed: () {
+                        onPressed: () async {
                           print("Button pressed");
+                          await getCurrentLocation();
+                          updateCoordinates(trailIdList[0].toString());
+                          Navigator.pop(context);
                         },
-                        text: 'Pupton',
+                        text: newkeywordList.length > 0
+                            ? newkeywordList[0]
+                            : '버튼',
                       ),
                       SizedBox(height: 40),
                       CustomButton(
-                        onPressed: () {
+                        onPressed: () async {
                           print("Button pressed");
+                          await getCurrentLocation();
+                          updateCoordinates(trailIdList[1].toString());
+                          Navigator.pop(context);
                         },
-                        text: 'Pupton',
+                        text: newkeywordList.length > 1
+                            ? newkeywordList[1]
+                            : 'Pupton',
                       ),
                       SizedBox(height: 40),
                       CustomButton(
-                        onPressed: () {
+                        onPressed: () async {
                           print("Button pressed");
+                          await getCurrentLocation();
+                          updateCoordinates(trailIdList[2].toString());
+                          Navigator.pop(context);
                         },
-                        text: 'Pupton',
+                        text: newkeywordList.length > 2
+                            ? newkeywordList[2]
+                            : 'Pupton',
                       ),
                     ],
                   ),
@@ -198,7 +313,7 @@ class PolylineMapState extends State<PolylineMap> {
               );
             },
             child: Text(
-              'Recommend',
+              '산책로 추천',
               style: TextStyle(color: Colors.black),
             ),
           ),
@@ -207,7 +322,7 @@ class PolylineMapState extends State<PolylineMap> {
       body: GoogleMap(
         initialCameraPosition: CameraPosition(
           target: LatLng(35.838906, 128.751986),
-          zoom: 20,
+          zoom: 18.5,
         ),
         myLocationEnabled: true,
         myLocationButtonEnabled: true,
@@ -246,8 +361,17 @@ class PolylineMapState extends State<PolylineMap> {
                   _polylines.clear();
                 }
               });
+              if (!_isWalking && hasUserSelectedPath) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          StarRatingPage(trailId: selectedTrailId ?? "")),
+                );
+                hasUserSelectedPath = false;
+              }
             },
-            label: Text(_isWalking ? 'End of walk' : 'Start of walk'),
+            label: Text(_isWalking ? '산책 종료' : '산책 시작'),
             icon: Icon(Icons.directions_walk),
           ),
         ),

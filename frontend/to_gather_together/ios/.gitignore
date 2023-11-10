@@ -22,10 +22,12 @@ Flutter/Generated.xcconfig
 Flutter/ephemeral/
 Flutter/app.flx
 Flutter/app.zip
+Flutter/Podfile
 Flutter/flutter_assets/
 Flutter/flutter_export_environment.sh
 ServiceDefinitions.json
 Runner/GeneratedPluginRegistrant.*
+
 
 # Exceptions to above rules.
 !default.mode1v3

@@ -1,15 +1,20 @@
 from flask import Flask, jsonify, make_response,request
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager,get_jwt_identity,jwt_required
 
 from module import config
 from module import user
 from module import sql
+from module import walkingTrail
 
+from ultralytics import YOLO 
 import pymysql
 import time
 import requests
 import pprint
 import json
+import os
+import re
+import cv2
 
 app = Flask(__name__)
 app.config['JWT_SECRET_KEY'] = config.jwt_key
@@ -23,27 +28,28 @@ middle = {'시바이누','시바','시바견','미니어쳐 슈나우져','미�
 big = {'말라뮤트','도베르만','롯트와일러','러프콜리','샤모예드','사모예드','셰퍼트','셰퍼드','허스키','골든리트리버',
        '시베리안 허스키','마리노이즈','차우차우','달마시안','진돗개','삽살개','스탠다드 푸들','라이카',
        '샤페이','풍산개','세인트 버나드'}
-
+    
 @app.route('/dogcheck',methods=['POST']) # {"dog_reg_no":"410100008231638","owner_nm":"임소현"}
+@jwt_required()
 def dogcheck():
     param = request.get_json()
     url = "http://apis.data.go.kr/1543061/animalInfoSrvc/animalInfo?dog_reg_no="+ param['dog_reg_no'] +"&owner_nm="+ param['owner_nm'] +"&_type=json&serviceKey=xhquaZ6vsEzaGfO2%2Bg2mHZ%2BS1Rsitt%2FSsm3dNQCdnndfgGnNN%2B9wAbbF1ZirNZ9Bc2evAl7cwVYGDIFbOHOZfA%3D%3D"
     try:
         timeStamp = int(time.time())-5000
-        cert_refresh(timeStamp)
+        sql.cert_refresh(timeStamp)
         response = requests.get(url,timeout = 5)
         contents = response.text
         json_ob = json.loads(contents)
         body = json_ob['response']['body']
         if(body =={}):
             res = {
-                'check':'Fail',
+                'check':'fail',
                 'reason':'unregistered'
                 }
             return res
         if(json_ob['response']['body']['item']['aprGbNm']=='미승인'):
             res = {
-                'check':'Fail',
+                'check':'fail',
                 'reason':'unapproved'
                 }
             return res
@@ -56,7 +62,7 @@ def dogcheck():
         
         #sql.input_dog(dogNm,sexNm,kindNm,neuterYn,dogRegNo)
         
-        res = {'check':'OK'}
+        res = {'check':'ok'}
         res['dogRegNo']=dogRegNo
         res['dogNm']=dogNm
         res['sexNm']=sexNm
@@ -72,40 +78,114 @@ def dogcheck():
         #res['neuterYn']=neuterYn
         tokenKey = request.headers.get('Authorization')
         timeStamp = int(time.time())
-        cert_add(tokenKey,dogRegNo,True,timeStamp)
+        if(sql.cert_check(tokenKey,dogRegNo)==True):
+            #return {'check':'certificated'}
+            res['check'] = 'certificated'
+        else:
+            sql.cert_add(tokenKey,dogRegNo,True,timeStamp)
+        if(sql.check_dogInfo(dogRegNo)==True):
+            return {'check':'existed dog'}
+        
 
         return res
     except:
-        return {'check':'Error'}
+        return {'check':'error'}
 
 @app.route('/dogreg',methods=['POST'])
+@jwt_required()
 def dogreg():
     param = request.get_json()
+    
     #dogRegNo,dogNm,sexNm,kindNm,size,age,personality
     try:
         timeStamp = int(time.time())-5000
-        cert_refresh(timeStamp)
+        sql.cert_refresh(timeStamp)
         dogRegNo = param['dogRegNo']
-        print(dogRegNo)
         dogNm = param['dogNm']
-        print(dogNm)
         sexNm = param['sexNm']
-        print(sexNm)
         kindNm = param['kindNm']
-        print(kindNm)
         size = param['size']
-        print(size)
         age = int(param['age'])
-        print(age)
         personality = param['personality']
-        print(personality)
-        if(cert_check(tokenKey,dogRegNo)==False):
+        
+        tokenKey = request.headers.get('Authorization')
+        if(sql.cert_check(tokenKey,dogRegNo)==False):
             return {'check':'not certification'}
-        sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality) #에러남
+        if(sql.check_dogInfo(dogRegNo)==True):
+            return {'check':'existed dog'}
+        
+        sql.regi_dog(dogRegNo,dogNm,sexNm,kindNm,size,age,personality)
+        id = get_jwt_identity()
+        #
+        exist_nick = sql.get_nicknames()
+        nicklist=[]
+        existlist=[]
+        r = re.compile('^('+dogNm+')\d{4}$')
+        for i in exist_nick:
+            if(r.match(i[0])!=None):
+                nicklist.append(i[0])
+        if(nicklist==[]):
+            nickname = dogNm+'0001'
+        else:
+            nicklist.sort(reverse=True)
+            number = str(int(nicklist[0][-4:])+1).zfill(4)
+            nickname = dogNm+number
+        # 
+        authType = request.headers.get('authType')
+        profileImage = ''
+        sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
+        
         # 존재유무 체크 (인증때 하는것이 나을지도)
         return {'check' : 'success'}
     except:
-        return {'check':'Error'}
+        return {'check':'error'}
+
+@app.route('/profileSet',methods=['POST']) # 로그인 타입(authType) 전달해야 함 ex) kakao,naver
+@jwt_required()
+def profileSet():
+    #param = request.get_json()
+    try:
+        f = request.files['file']
+        # print(f)
+        user_id = request.headers.get('authType') +'_'+ str(get_jwt_identity())
+        print(user_id)
+        path = './file/profile/'+user_id+'.png'
+        f.save(path)
+        
+        ''' object detection 으로 강아지 얼굴인지 판별해서 T/F 넘기기 = dog_check '''
+        model = YOLO("yolov8n.pt")
+        res = model.predict(path, conf=0.5)
+        result = res[0]
+        classes = []
+        dog_check = False
+
+        for box in result.boxes:
+            class_id = result.names[box.cls[0].item()]
+            classes.append(class_id)
+
+        print(classes)
+
+        if 'dog' in classes:
+            dog_check = True
+        
+        if 'person' in classes:
+            dog_check = False
+        
+        # dog_check = True
+
+        if dog_check:
+            sql.upload_profile(get_jwt_identity(),request.headers.get('authType'),path)
+            print('t')
+            return {'check' : 'success'}
+        else:
+            if os.path.isfile(path):
+                os.remove(path)
+                print('f')
+            return {'check' : 'fail'}
+
+    except:
+        return {'check':'error'}
+
 
 @jwt.expired_token_loader
 def expired_token_callback(jwt_header, jwt_payload):
@@ -116,7 +196,7 @@ def expired_token_callback(jwt_header, jwt_payload):
 
 def register_blueprints():
     app.register_blueprint(user.blue_user)
-
+    app.register_blueprint(walkingTrail.blue_walkingTrail)
 
 
 if __name__ == "__main__":

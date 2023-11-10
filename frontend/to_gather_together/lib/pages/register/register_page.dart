@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/tgt_register.dart';
-import 'package:to_gather_together/pages/reg_profile_page.dart';
+import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -22,11 +22,11 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
 
   Map<String, bool> personalityList = {
-    '안지랄맞음': false,
-    '좀지랄맞음': false,
-    '개지랄맞음': false,
-    '조용함': false,
-    '애교많음': false,
+    '얌전해요': false,
+    '장난꾸러기에요': false,
+    '호기심이 많아요': false,
+    '낯을 좀 가려요': false,
+    '애교 많아요': false,
   };
   final Map<String, String> _sizeList = {
     'unknown': 'unknown',
@@ -158,8 +158,8 @@ class _RegisterPageState extends State<RegisterPage> {
                             if (response['check'] == 'success') {
                               ScaffoldMessenger.of(context)
                                   .showSnackBar(SnackBar(
-                                content: Text(
-                                    '동물 프로필 정보 전송 완료!\n프로필 이미지를 업로드합니다.'),
+                                content:
+                                    Text('동물 프로필 정보 전송 완료!\n프로필 이미지를 업로드합니다.'),
                                 duration: Duration(seconds: 4),
                               ));
                               Navigator.push(
