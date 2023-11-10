@@ -85,7 +85,7 @@ Future<dynamic> registerComment(int postId, String content) async {
 Future<dynamic> getProfile() async {
   var dio = await initDio();
 
-  // 게시물 조회 get 요청
+  // 프로필 정보 요청
   var response = await dio!.get('/community/get_profile');
 
   print('status code : ${response.statusCode}');
@@ -96,4 +96,26 @@ Future<dynamic> getProfile() async {
     return data;
   }
   return null;
+}
+
+Future<dynamic> likeRequest(int postId, String type) async {
+  var dio = await initDio();
+
+  // 좋아요 조회(check) 또는 누르기(push) 요청 보내기
+  var response = await dio!
+      .post('/community/push_like', data: {"post_id": postId, "type": type});
+
+  print('status code : ${response.statusCode}');
+  var data = response.data;
+  print('response.data : $data');
+  // "islike": true/false(사용자가 좋아요를 누른 상태)
+  // "likes": 1(개수)
+  
+  // 정상적인 요청이 수행되면
+  if (response.statusCode == 200) {
+    print("좋아요 조회 성공");
+  } else if (response.statusCode == 400) {
+    throw Exception("좋아요 조회 실패");
+  }
+  return data;
 }
