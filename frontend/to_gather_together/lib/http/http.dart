@@ -365,3 +365,21 @@ Future<dynamic> sendCalendarPhoto(
     throw Exception('Failed to upload product');
   }
 }
+
+Future<dynamic> viewDetailCalendar(String time_stamp) async {
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  var response = await dio.get('/calendar/get_by_timestamp', queryParameters: {
+    "time_stamp": time_stamp,
+  });
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data: $data');
+    return data;
+  }
+  return null;
+}

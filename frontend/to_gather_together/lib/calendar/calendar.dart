@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:to_gather_together/calendar/add_photo.dart';
 import 'package:to_gather_together/http/http.dart';
+import 'package:intl/intl.dart';
 
 class PhotoCalendar extends StatefulWidget {
   @override
@@ -24,13 +25,10 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
   }
 
   void _fetchCalendarEvents() async {
-    var calendarEvents =
-        await viewCalendarList(); // Use the HTTP request method
+    var calendarEvents = await viewCalendarList(); // HTTP 요청 메소드 사용
     if (calendarEvents != null) {
       setState(() {
         _events = _parseEvents(calendarEvents);
-        print(calendarEvents);
-        print("good");
       });
     }
   }
@@ -40,16 +38,15 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
     for (var dateList in calendarEvents['dates']) {
       if (dateList.isNotEmpty) {
         String dateString = dateList.first;
-        // If the server returns dates in UTC, ensure you're parsing them as UTC.
         DateTime dateUtc = DateTime.parse(dateString).toUtc();
-        DateTime dateWithoutTime =
-            DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day);
+        // 날짜에 하루를 더합니다.
+        DateTime dateWithAddedDay = dateUtc.add(Duration(days: 1));
+        DateTime dateWithoutTime = DateTime.utc(dateWithAddedDay.year,
+            dateWithAddedDay.month, dateWithAddedDay.day);
 
-        // Use the date without time to avoid issues with timezones and daylight saving time
         eventMap[dateWithoutTime] = [Icon(Icons.pets)];
       }
     }
-    print("Event Map: $eventMap");
     return eventMap;
   }
 
@@ -63,24 +60,29 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
         mainAxisSize: MainAxisSize.max,
         children: [
           Expanded(
-            // This will allow the calendar to expand to fill available space
             child: TableCalendar(
               locale: 'ko_KR',
               firstDay: DateTime.utc(2010, 10, 16),
               lastDay: DateTime.utc(2030, 3, 14),
               focusedDay: _focusedDay,
               selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-              onDaySelected: (selectedDay, focusedDay) {
+              onDaySelected: (selectedDay, focusedDay) async {
                 setState(() {
                   _selectedDay = selectedDay;
                   _focusedDay = focusedDay;
                 });
+                String formattedDate =
+                    DateFormat('yyyy-MM-dd').format(selectedDay.toUtc());
+                if (_events.containsKey(selectedDay)) {
+                  var detailData = await viewDetailCalendar(formattedDate);
+                  if (detailData != null) {
+                    _showDetailDialog(detailData);
+                  }
+                }
               },
               eventLoader: (day) {
-                // Convert the focused day to UTC for comparison
                 DateTime dayUtc = DateTime.utc(day.year, day.month, day.day);
                 final eventsForDay = _events[dayUtc] ?? [];
-                print("Events for day $dayUtc: $eventsForDay");
                 return eventsForDay;
               },
               calendarStyle: CalendarStyle(
@@ -99,14 +101,12 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
               ),
               calendarBuilders: CalendarBuilders(
                 markerBuilder: (context, date, events) {
-                  // events는 Icon 객체의 리스트입니다.
                   if (events.isNotEmpty) {
-                    print("goood?");
                     final eventWidgets = events as List<Widget>;
                     return Positioned(
                       right: 1,
                       bottom: 1,
-                      child: eventWidgets.first, // 첫 번째 아이콘을 표시합니다.
+                      child: eventWidgets.first,
                     );
                   }
                 },
@@ -117,13 +117,13 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
               ),
             ),
           ),
-          // ... other widgets if you have them
+          // ... 다른 위젯들이 있다면 여기에 추가
         ],
       ),
       floatingActionButton: FloatingActionButton(
         child: Icon(Icons.add),
         onPressed: () {
-          // Navigate to the AddPhotoPage when the button is pressed
+          // AddPhotoPage로 이동할 때 선택한 날짜를 전달
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => AddPhotoPage(selectedDay: _selectedDay),
@@ -131,6 +131,34 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
           );
         },
       ),
+    );
+  }
+
+  void _showDetailDialog(dynamic detailData) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('추억 일기'),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                Image.memory(base64Decode(detailData['image'])),
+                SizedBox(height: 10),
+                Text(detailData['content']),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text('닫기'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }
