@@ -53,7 +53,7 @@ def soldout_fleaMarket(id):
     db = db_connector()
     cursor = db.cursor()
     sql = """
-            UPDATE fleaMarket SET is_sold = 1 WHERE id = %s
+            UPDATE fleaMarket SET is_sold = 1 - is_sold WHERE id = %s
             """
     cursor.execute(sql, id)
     db.commit()
