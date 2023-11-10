@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:http_parser/http_parser.dart'; // MediaType을 사용하기 위해 필요함
+import 'package:dio/dio.dart'; // Dio를 사용하기 위해 필요함
 
 // 액세스 토큰을 내부 저장소에서 꺼내오는 함수
 Future<String?> getTgtToken() async {
@@ -198,6 +201,115 @@ Future<dynamic> sendStarRating(String trailId, double rating) async {
     var data = response.data;
     print('response.data : $data');
     return data['coordinate_list'];
+  }
+  return null;
+}
+
+Future<dynamic> pricePredictor(
+    String category, String title, String product_name, String content) async {
+  var dio = testDioReturn();
+  FormData formData = FormData.fromMap({
+    "category": category,
+    "title": title,
+    "product_name": product_name,
+    'content': content,
+  });
+  var response = await dio.post('/flea/get_price', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['price'];
+  }
+  return null;
+}
+
+Future<dynamic> sendProduct(String contact, String title, String content,
+    String category, int price, XFile item_image, String product_name) async {
+  // 토큰이 포함된 Dio 인스턴스를 가져옵니다.
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  String fileName = item_image.name; // 파일의 이름을 가져옴
+
+  // 이미지를 MultipartFile로 변환
+  MultipartFile multipartFile = await MultipartFile.fromFile(
+    item_image.path,
+    filename: fileName,
+    contentType: MediaType('image', 'png'), // PNG 형식을 지정
+  );
+
+  // FormData 생성
+  FormData formData = FormData.fromMap({
+    "contact": contact,
+    "title": title,
+    "content": content,
+    "category": category,
+    "price": price,
+    "item_image": multipartFile, // MultipartFile 추가
+    "product_name": product_name,
+  });
+
+  // 서버에 POST 요청
+  var response = await dio.post('/flea/upload_flea', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data; // 서버 응답 반환
+  } else {
+    throw Exception('Failed to upload product');
+  }
+}
+
+Future<dynamic> productsView() async {
+  var dio = testDioReturn();
+  var response = await dio.get('/flea/get_fleas');
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    //print('response.data : $data');
+    print('data[\'data\']: ${data['fleas']}');
+    return data['fleas'];
+  }
+  return null;
+}
+
+Future<dynamic> productDetaileView(int id) async {
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  var response = await dio.get('/flea/get_flea_by_id', queryParameters: {
+    "id": id,
+  });
+  print('status code : ${response.statusCode}');
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data: $data');
+    return data;
+  }
+  return null;
+}
+
+Future<dynamic> productSalesStatus(int id) async {
+  var dio = testDioReturn();
+
+  FormData formData = FormData.fromMap({
+    "id": id,
+  });
+  var response = await dio.post('/flea/soldout_flea', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data['message'];
   }
   return null;
 }

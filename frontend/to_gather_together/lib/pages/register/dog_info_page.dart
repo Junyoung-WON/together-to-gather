@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/tgt_register.dart';
-import 'package:to_gather_together/pages/reg_profile_page.dart';
-import 'package:to_gather_together/pages/register_page.dart';
+import 'package:to_gather_together/pages/register/reg_profile_page.dart';
+import 'package:to_gather_together/pages/register/register_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class GetDogInfoPage extends StatefulWidget {
@@ -136,36 +136,37 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                   // 제출 및 동물 등록 조회
                   print('_regNo: $_regNo, _ownerName: $_ownerName');
                   var response = await getAnimalInfoReq(_regNo, _ownerName);
-                  if (response['check'] == 'ok' || response['check'] == 'certificated') {
+                  if (response['check'] == 'ok' ||
+                      response['check'] == 'certificated') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('동물등록 조회에 성공하였습니다!\n강아지 정보를 마저 작성해주세요.'),
                       duration: Duration(seconds: 4),
                     ));
-                    Navigator.push(context,
-                      MaterialPageRoute(
-                        builder: (context)
-                          => RegisterPage(dogData : response, authType : widget.authType),
-                      )
-                    );
-                  } else if(response['check'] == 'existed dog') {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegisterPage(
+                              dogData: response, authType: widget.authType),
+                        ));
+                  } else if (response['check'] == 'existed dog') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('이미 등록된 반려견 입니다!\n사용자의 프로필 이미지를 등록합니다.'),
                       duration: Duration(seconds: 4),
                     ));
-                    Navigator.push(context,
-                      MaterialPageRoute(
-                        builder: (context)
-                          => RegProfilePage(),
-                      )
-                    );
-                  } else if(response['check'] == 'fail') {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegProfilePage(),
+                        ));
+                  } else if (response['check'] == 'fail') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('동물등록번호 조회에 실패했습니다.\n입력한 정보를 다시 확인해주세요.'),
                       duration: Duration(seconds: 4),
                     ));
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('동물등록번호 조회 서비스에 에러가 발생했습니다.\n나중에 다시 시도해주세요.'),
+                      content:
+                          Text('동물등록번호 조회 서비스에 에러가 발생했습니다.\n나중에 다시 시도해주세요.'),
                       duration: Duration(seconds: 4),
                     ));
                   }
