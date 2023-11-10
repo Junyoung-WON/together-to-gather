@@ -1,22 +1,10 @@
-import 'dart:io';
-
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/community.dart';
 import 'package:to_gather_together/pages/post_page.dart';
 import 'package:to_gather_together/pages/write_post.dart';
-
-class PostTile {
-  int postId;
-  String title;
-  String writer;
-  String content;
-  String timeStamp;
-  String userId;
-  int likes;
-
-  PostTile(this.postId, this.title, this.writer, this.content, this.timeStamp,
-      this.userId, this.likes);
-}
+import 'package:to_gather_together/models/post.dart';
 
 class CommunityPage extends StatefulWidget {
   const CommunityPage({super.key});
@@ -27,18 +15,19 @@ class CommunityPage extends StatefulWidget {
 
 class _CommunityPageState extends State<CommunityPage> {
   final ScrollController _scrollController = ScrollController();
-  static const int _postCount = 20;
   bool _isLoading = false;
   int _lastPostId = 0;
-  late List<PostTile> _posts;
+  late List<Post> _posts;
+  late String _nickname = "";
+  late Uint8List _image = Uint8List(0);
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _posts = [];
     _lastPostId = 0;
     _loadMorePosts();
+    _getProfile();
     _scrollController.addListener(_onScroll);
   }
 
@@ -46,6 +35,14 @@ class _CommunityPageState extends State<CommunityPage> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _getProfile() async {
+    var response = await getProfile();
+    if (response != null) {
+      _image = base64Decode(response['image']);
+      _nickname = response['nickname'];
+    }
   }
 
   void _onScroll() {
@@ -67,9 +64,9 @@ class _CommunityPageState extends State<CommunityPage> {
 
     // 데이터 가져오기가 완료되면, 리스트에 새 데이터를 추가합니다.
     setState(() {
-      _posts.addAll(List<PostTile>.generate(
+      _posts.addAll(List<Post>.generate(
           response.length,
-          (index) => PostTile(
+          (index) => Post(
               response[index]['post_id'],
               response[index]['title'],
               response[index]['writer'],
@@ -98,20 +95,21 @@ class _CommunityPageState extends State<CommunityPage> {
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: const <Widget>[
+              children: <Widget>[
                 CircleAvatar(
-                  backgroundImage:
-                      AssetImage('assets/images/togather_logo.png'),
-                  backgroundColor: Colors.black45,
-                  radius: 16, // Adjust the size
+                  backgroundImage: MemoryImage(_image),
+                  backgroundColor: Colors.black26,
+                  onBackgroundImageError: (exception, stackTrace) {
+                    Text('$_nickname[0]');
+                  },
+                  radius: 16,
                 ),
-                SizedBox(width: 8), // For spacing
-                Text('닉네임'),
+                SizedBox(width: 8), // 여백
+                Text(_nickname),
               ],
             ),
           ),
-          SizedBox(width: 16), // For spacing
-          // IconButton(onPressed: () {}, icon: Icon(Icons.search)),
+          SizedBox(width: 16), // 공백
         ],
         title: Text(
           '커뮤니티',
