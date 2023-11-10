@@ -30,6 +30,7 @@ def get_calendar_by_timestamp(time_stamp, id):
     sql = """
             SELECT content, image FROM calendar
             WHERE DATE(time_stamp) = %s AND nickname = (SELECT nickname FROM user WHERE id = %s)
+            ORDER BY id DESC
             """
     print(time_stamp, id) 
     cursor.execute(sql, (time_stamp, id))
