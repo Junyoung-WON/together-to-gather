@@ -43,7 +43,7 @@ def get_post():
         print(result)
         columns = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
         data_list = []
-        for row in result[:-1]:
+        for row in result:
             row_data = dict(zip(columns, row))
             # datetime 객체를 문자열로 변환합니다.
             row_data['timeStamp'] = row_data['timeStamp'].strftime('%Y-%m-%d %H:%M:%S')
