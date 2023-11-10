@@ -18,12 +18,12 @@ class _PostPageState extends State<PostPage> {
   late String content = "";
   late String writer = "";
   late String regDate = "";
+  late int likes = 0;
   late List<dynamic> commentsData = [];
   bool loadFailure = false;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     loadFailure = false;
     getPost();
@@ -41,8 +41,8 @@ class _PostPageState extends State<PostPage> {
         writer = postInfo['nickname'];
         content = postInfo['content'];
         regDate = postInfo['timeStamp'];
+        likes = postInfo['likes'];
         commentsData = response[1];
-        // print(commentsData);
       });
     } catch (error) {
       print("에러가 발생했습니다.\n$error");
@@ -97,8 +97,8 @@ class _PostPageState extends State<PostPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 제목
-    
-                          // 작성자 및 작성일자
+
+                          // 작성자 및 작성 날짜
                           Row(
                             children: [
                               // 프로필 이미지
@@ -109,27 +109,27 @@ class _PostPageState extends State<PostPage> {
                               SizedBox(
                                 width: 10,
                               ),
+                              // 작성자와 작성 날짜
                               Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    writer,
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                  Text(
-                                    regDate,
-                                    style: TextStyle(
-                                        fontSize: 10,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      writer,
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  ),
-                                ]
-                              )
+                                    Text(
+                                      regDate,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ])
                             ],
                           ),
-    
+
                           // 작성한 글 내용
                           Padding(
                             padding: EdgeInsets.symmetric(
@@ -137,18 +137,43 @@ class _PostPageState extends State<PostPage> {
                             child: Text(
                               content,
                               textAlign: TextAlign.start,
-                              style: TextStyle(
-                                fontSize: 16
-                              ),
-                              ),
+                              style: TextStyle(fontSize: 16),
+                            ),
                           ),
-    
+
                           // 좋아요 버튼
-                          
-                          Divider(
-                            height: 1,
-                            thickness: 2,
+                          Container(
+                            padding: EdgeInsets.all(5.0),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[100],
+                              borderRadius: BorderRadius.all(Radius.circular(10.0))
+                            ),
+                            child: InkWell(
+                              onTap: () {
+                                // 좋아요 누르기
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.favorite,
+                                    color: Colors.pink[300],
+                                    size: 16.0,
+                                    semanticLabel: 'Text to announce in accessibility modes'),
+                                  SizedBox(width: 5,),
+                                  Text('$likes')
+                                ],
+                              ),
+                            ),
                           ),
+
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10.0),
+                            child: Divider(
+                              height: 1,
+                              thickness: 2,
+                            ),
+                          ),
+                          
                           // 댓글 내용
                           CommentsViewWidget(commentsData: commentsData)
                         ],
