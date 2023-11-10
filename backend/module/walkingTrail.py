@@ -93,11 +93,10 @@ def recommendation():
         recommend = recommendationSystem(','.join(keywords))
         recommend.calculateSimilarity()
         results = recommend.findSim()
-    
+
     recommended = []
     for i in range(3):
         result = []
-        print(f"results = {results}")
         id = results.iloc[i]['id'].split('/')[2].split('.')[0]
         result.append(int(id))
         result.append(results.iloc[i]['keywords'])
