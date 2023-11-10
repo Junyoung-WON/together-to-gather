@@ -156,7 +156,7 @@ class _PostPageState extends State<PostPage> {
                 ),
               ),
             ),
-            CommentInputWidget()
+            CommentInputWidget(postId: widget.postId,)
           ],
         ),
       ),
