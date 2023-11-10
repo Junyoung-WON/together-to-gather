@@ -84,3 +84,55 @@ def get_comment(post_id):
         db.commit()
         db.close()
         return result
+
+def push_like(post_id,user_id,authType):
+    user_id = str(user_id)
+    db = db_connector()
+    with db.cursor() as cursor:
+        #likes = 0
+        query = "select likes_id from post where post_id=%s;"
+        cursor.execute(query,post_id)
+        result = cursor.fetchall()[0][0]
+        if((authType+'_'+user_id) in result):
+            result = result.replace((authType+'_'+user_id),'')
+            #print(result == (authType+'_'+user_id))
+            query = "update post set likes_id=%s where post_id = %s"
+            cursor.execute(query,(result,post_id))
+            db.commit()
+            query = "update post set likes=likes-1 where post_id = %s"
+            cursor.execute(query,post_id)
+            db.commit()
+            db.close()
+            return False
+            # 좋아요 빼기
+        else:
+            result = result+(authType+'_'+user_id)
+            query = "update post set likes_id=%s where post_id = %s"
+            cursor.execute(query,(result,post_id))
+            db.commit()
+            query = "update post set likes=likes+1 where post_id = %s"
+            cursor.execute(query,post_id)
+            db.commit()
+            db.close()
+            return True
+            #좋아요 넣기
+
+
+def get_like(post_id,user_id,authType):
+    user_id = str(user_id)
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select likes_id from post where post_id = %s;"
+        cursor.execute(query,post_id)
+        result = cursor.fetchall()[0][0]
+        if((authType+'_'+user_id) in result):
+            islike = True
+        else:
+            islike = False
+        query = "select likes from post where post_id = %s;"
+        cursor.execute(query,post_id)
+        result = cursor.fetchall()[0][0]
+        print(result)
+        db.commit()
+        db.close()
+        return {'islike':islike,'likes':result}

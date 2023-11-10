@@ -120,5 +120,24 @@ def commenting():
         #return {'check':'success'}
         return make_response({'check':'success'}, 200)
     except:
-        return make_response({'check':'error'}, 200)
+        return make_response({'check':'error'}, 400)
+
+
+@blue_community.route('/push_like', methods=['POST'])
+@jwt_required()
+def push_like(): 
+    try:
+        param = request.get_json()  # {'post_id' : ?,'type':'check' or 'push'}
+        user_id = get_jwt_identity()
+        authType = request.headers.get('authType')
+        post_id = param['post_id']
+        type = param['type']
+        if(type == 'push'):
+            sql.push_like(post_id,user_id,authType)
+        result = sql.get_like(post_id,user_id,authType)
+        return make_response(result, 200)
+    except:
+        return make_response({'check':'error'}, 400)
+
+
 
