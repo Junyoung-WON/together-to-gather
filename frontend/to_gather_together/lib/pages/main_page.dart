@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:to_gather_together/calendar/calendar.dart';
 import 'package:to_gather_together/pages/flea_market/product_registration.dart';
 
 import 'package:to_gather_together/pages/walking/walk_together.dart';
@@ -41,7 +42,7 @@ class _MainPageState extends State<MainPage>
           FleaMarket(),
           PolylineMap(), //walk
           Container(), // 네 번째 탭 컨텐츠
-          Container() // 다섯 번째 탭 컨텐츠
+          PhotoCalendar() // 다섯 번째 탭 컨텐츠
         ],
       ),
       bottomNavigationBar: Bottom(
