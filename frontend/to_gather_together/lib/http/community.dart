@@ -82,6 +82,7 @@ Future<dynamic> registerComment(int postId, String content) async {
   return null;
 }
 
+// 사용자의 닉네임과 프로필 사진을 불러오기
 Future<dynamic> getProfile() async {
   var dio = await initDio();
 
@@ -90,7 +91,7 @@ Future<dynamic> getProfile() async {
 
   print('status code : ${response.statusCode}');
   var data = response.data;
-  print('response.data : $data');
+  // print('response.data : $data');
   // 정상적인 요청이 수행되면
   if (response.statusCode == 200) {
     return data;

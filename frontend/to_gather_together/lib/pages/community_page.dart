@@ -17,7 +17,7 @@ class _CommunityPageState extends State<CommunityPage> {
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
   int _lastPostId = 0;
-  late List<Post> _posts;
+  late List<Post> _posts = [];
   late String _nickname = "";
   late Uint8List _image = Uint8List(0);
 
@@ -43,6 +43,7 @@ class _CommunityPageState extends State<CommunityPage> {
       _image = base64Decode(response['image']);
       _nickname = response['nickname'];
     }
+    print(_image);
   }
 
   void _onScroll() {
@@ -61,22 +62,25 @@ class _CommunityPageState extends State<CommunityPage> {
 
     // 여기서 서버로부터 데이터를 비동기적으로 가져오는 로직을 구현합니다.
     var response = await getPosts(_lastPostId);
-
-    // 데이터 가져오기가 완료되면, 리스트에 새 데이터를 추가합니다.
-    setState(() {
-      _posts.addAll(List<Post>.generate(
-          response.length,
-          (index) => Post(
-              response[index]['post_id'],
-              response[index]['title'],
-              response[index]['nickname'],
-              response[index]['content'],
-              response[index]['timeStamp'],
-              response[index]['user_id'],
-              response[index]['likes'])));
-      _isLoading = false;
-      _lastPostId = _posts.last.postId;
-    });
+    if (response != null) {
+      // 데이터 가져오기가 완료되면, 리스트에 새 데이터를 추가합니다.
+      setState(() {
+        _posts.addAll(List<Post>.generate(
+            response.length,
+            (index) => Post(
+                response[index]['post_id'],
+                response[index]['title'],
+                response[index]['nickname'],
+                response[index]['content'],
+                response[index]['timeStamp'],
+                response[index]['user_id'],
+                response[index]['likes'])));
+        _lastPostId = _posts.last.postId;
+      });
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   void reloadPost(int postId) async {
@@ -117,7 +121,10 @@ class _CommunityPageState extends State<CommunityPage> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 CircleAvatar(
-                  backgroundImage: MemoryImage(_image),
+                  backgroundImage: _image.isEmpty
+                      ? AssetImage("assets/images/togather_logo.png")
+                          as ImageProvider
+                      : MemoryImage(_image),
                   backgroundColor: Colors.black26,
                   onBackgroundImageError: (exception, stackTrace) {
                     Text('$_nickname[0]');

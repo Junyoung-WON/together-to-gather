@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -15,9 +14,9 @@ Future<List<String?>> getTgtToken() async {
 // Dio에 대한 옵션 설정 및 객체 생성 함수
 Future<Dio?> initDio() async {
   List<String?> results = await getTgtToken();
-  String? accessToken = results[0] as String;
-  String? authType = results[1] as String;
-  if (accessToken.isNotEmpty && authType.isNotEmpty) {
+  String? accessToken = results[0];
+  String? authType = results[1];
+  if (accessToken!.isNotEmpty && authType!.isNotEmpty) {
     var options = BaseOptions(
       baseUrl: 'http://211.57.200.6:5001',
       headers: {
