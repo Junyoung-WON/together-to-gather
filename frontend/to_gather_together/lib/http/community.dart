@@ -1,38 +1,6 @@
-import 'dart:io';
-import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'dart:convert';
 
-// 액세스 토큰을 내부 저장소에서 꺼내오는 함수
-Future<List<String?>> getTgtToken() async {
-  var storage = FlutterSecureStorage();
-  String? accessToken = await storage.read(key: 'access');
-  String? authType = await storage.read(key: 'auth');
-  print(accessToken);
-  print(authType);
-  return <String?>[accessToken, authType];
-}
-
-// Dio에 대한 옵션 설정 및 객체 생성 함수
-Future<Dio?> initDio() async {
-  List results = await getTgtToken() as List<String>;
-  String? accessToken = results[0] as String;
-  String? authType = results[1] as String;
-  if (accessToken.isNotEmpty && authType.isNotEmpty) {
-    var options = BaseOptions(
-      baseUrl: 'http://211.57.200.6:5001',
-      headers: {
-        HttpHeaders.authorizationHeader: 'Bearer $accessToken',
-        'authType': authType
-      },
-      // connectTimeout: 5000,
-      // receiveTimeout: 3000,
-    );
-    return Dio(options);
-  } else {
-    print('error : null access token');
-    return null;
-  }
-}
+import 'package:to_gather_together/http/set_dio.dart';
 
 // 게시물을 로딩하기 위한 요청(무한스크롤)
 Future<dynamic> getPosts(int postId, [String? search]) async {
@@ -109,6 +77,22 @@ Future<dynamic> registerComment(int postId, String content) async {
   print('response.data : $data');
   if (response.statusCode == 200) {
     // 정상적인 요청이 수행되면 응답을 반환
+    return data;
+  }
+  return null;
+}
+
+Future<dynamic> getProfile() async {
+  var dio = await initDio();
+
+  // 게시물 조회 get 요청
+  var response = await dio!.get('/community/get_profile');
+
+  print('status code : ${response.statusCode}');
+  var data = response.data;
+  print('response.data : $data');
+  // 정상적인 요청이 수행되면
+  if (response.statusCode == 200) {
     return data;
   }
   return null;
