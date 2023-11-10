@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/calendar/calendar.dart';
 import 'package:to_gather_together/pages/flea_market/product_registration.dart';
-
+import 'package:to_gather_together/pages/community_page.dart';
 import 'package:to_gather_together/pages/walking/walk_together.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 import 'package:to_gather_together/pages/flea_market/flea_market.dart';
@@ -38,7 +38,7 @@ class _MainPageState extends State<MainPage>
         controller: _controller,
         physics: NeverScrollableScrollPhysics(),
         children: <Widget>[
-          Container(), // 첫 번째 탭 컨텐츠
+          CommunityPage(),
           FleaMarket(),
           PolylineMap(), //walk
           Container(), // 네 번째 탭 컨텐츠

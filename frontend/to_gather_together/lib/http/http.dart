@@ -1,53 +1,14 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:http_parser/http_parser.dart'; // MediaType을 사용하기 위해 필요함
-import 'package:dio/dio.dart'; // Dio를 사용하기 위해 필요함
-
-// 액세스 토큰을 내부 저장소에서 꺼내오는 함수
-Future<String?> getTgtToken() async {
-  var storage = FlutterSecureStorage();
-  String? accessToken = await storage.read(key: 'access');
-  print(accessToken);
-  return accessToken;
-}
-
-Dio testDioReturn() {
-  var options = BaseOptions(
-    baseUrl: 'http://211.57.200.6:5001',
-    // headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
-    // connectTimeout: 5000,
-    // receiveTimeout: 3000,
-  );
-  return Dio(options);
-}
-
-// Dio에 대한 옵션 설정 및 객체 생성 함수
-Future<Dio?> initDio() async {
-  String? accessToken = await getTgtToken() as String;
-  if (accessToken.isNotEmpty) {
-    var options = BaseOptions(
-      baseUrl: 'http://211.57.200.6:5001',
-      headers: {HttpHeaders.authorizationHeader: 'Bearer $accessToken'},
-      connectTimeout: 5000,
-      receiveTimeout: 3000,
-    );
-    return Dio(options);
-  } else {
-    print('error : null access token');
-    return null;
-  }
-}
+import 'package:to_gather_together/http/set_dio.dart';
 
 Future<dynamic> getWeatherReq() async {
-  var dio = Dio();
+  var dio = await initDio();
 
   String serviceKey =
       'YA+ukx3XZMaIWy4wjnEJIdCj94eQtJdQIjz4SO95oT1ScO8eyBJVQIxvZZvBf07rQPMIsVeT1knarShG9t0pTA==';
 
-  var response = await dio.get(
+  var response = await dio!.get(
     'http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst',
     queryParameters: {
       // 서비스키
@@ -79,7 +40,7 @@ Future<dynamic> getWeatherReq() async {
 }
 
 Future<dynamic> getAnimalInfoReq(
-    String regNo, String ownerName, String ownerBirth) async {
+  String regNo, String ownerName, String ownerBirth) async {
   var options = BaseOptions(
     baseUrl: 'http://apis.data.go.kr',
     connectTimeout: 5000,
@@ -129,9 +90,9 @@ Future<dynamic> sendLocations(dynamic locations) async {
   }
   print(locationsList);
 
-  var dio = testDioReturn();
+  var dio = await initDio();
 
-  var response = await dio
+  var response = await dio!
       .post('/walkingTrail/register', data: {"coordinatesList": locationsList});
 
   print('status code : ${response.statusCode}');
@@ -144,14 +105,15 @@ Future<dynamic> sendLocations(dynamic locations) async {
   return null;
 }
 
+
 // 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude) 이걸 맵에 표시
 Future<dynamic> viewRecommendedTrail(String trail, dynamic myLocation) async {
-  var dio = testDioReturn();
+  var dio = await initDio();
   var trailId = int.parse(trail);
   var latitude = (myLocation[0]['latitude']);
   var longitude = (myLocation[0]['longitude']);
   print("$trailId : $myLocation");
-  var response = await dio.get('/walkingTrail/view', queryParameters: {
+  var response = await dio!.get('/walkingTrail/view', queryParameters: {
     "trailId": trailId,
     "latitude": latitude,
     "longitude": longitude,
