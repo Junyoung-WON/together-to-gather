@@ -21,20 +21,18 @@ def get_price():
 
     # Load the vectorizers and encoder
     tfidf_vectorizer_title = joblib.load('file/model/tfidf_vectorizer_title.joblib')
-    tfidf_vectorizer_product_name = joblib.load('file/model/tfidf_vectorizer_product_name.joblib')
     tfidf_vectorizer_content = joblib.load('file/model/tfidf_vectorizer_content.joblib')
     onehot_encoder_category = joblib.load('file/model/onehot_encoder_category.joblib')
 
     # Transform the data
     title_vectorized = tfidf_vectorizer_title.transform([title])
-    product_name_vectorized = tfidf_vectorizer_product_name.transform([product_name])
     content_vectorized = tfidf_vectorizer_content.transform([content])
     category_encoded = onehot_encoder_category.transform([[category]])
 
     # Load the model
     model = joblib.load('file/model/price_model.joblib')
 
-    combined_features = hstack((title_vectorized, product_name_vectorized, content_vectorized, category_encoded))
+    combined_features = hstack((title_vectorized, content_vectorized, category_encoded))
 
     predicted_price = model.predict(combined_features)
     price = round(predicted_price[0] / 100) * 100
