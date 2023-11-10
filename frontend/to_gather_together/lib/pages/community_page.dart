@@ -62,7 +62,7 @@ class _CommunityPageState extends State<CommunityPage> {
 
     // 여기서 서버로부터 데이터를 비동기적으로 가져오는 로직을 구현합니다.
     var response = await getPosts(_lastPostId);
-    if (response != null) {
+    if (response.length > 0) {
       // 데이터 가져오기가 완료되면, 리스트에 새 데이터를 추가합니다.
       setState(() {
         _posts.addAll(List<Post>.generate(
@@ -167,8 +167,8 @@ class _CommunityPageState extends State<CommunityPage> {
                 if (index < _posts.length) {
                   return ListTile(
                     title: Text(_posts[index].title),
-                    subtitle: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    subtitle: Column(
+                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           _posts[index].content,

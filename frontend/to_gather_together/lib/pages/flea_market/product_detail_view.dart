@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/http.dart';
 import 'package:to_gather_together/pages/flea_market/Product.dart';
+import 'package:to_gather_together/pages/main_page.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final Product productDetail;
@@ -40,7 +41,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => MainPage(initialPageIndex: 1),
+              ),
+              (Route<dynamic> route) => false,
+            );
           },
         ),
         backgroundColor: Colors.white,
