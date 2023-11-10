@@ -69,13 +69,33 @@ class _CommunityPageState extends State<CommunityPage> {
           (index) => Post(
               response[index]['post_id'],
               response[index]['title'],
-              response[index]['writer'],
+              response[index]['nickname'],
               response[index]['content'],
               response[index]['timeStamp'],
               response[index]['user_id'],
               response[index]['likes'])));
       _isLoading = false;
       _lastPostId = _posts.last.postId;
+    });
+  }
+
+  void reloadPost(int postId) async {
+    var response = await viewPost(postId);
+    print(response);
+    _posts.asMap().forEach((index, post) {
+      if (post.postId == response[0]['post_id']) {
+        print('find it!');
+        setState(() {
+          _posts[index] = Post(
+              response[0]['post_id'],
+              response[0]['title'],
+              response[0]['nickname'],
+              response[0]['content'],
+              response[0]['timeStamp'],
+              response[0]['user_id'],
+              response[0]['likes']);
+        });
+      }
     });
   }
 
@@ -151,10 +171,13 @@ class _CommunityPageState extends State<CommunityPage> {
                         Row(
                           children: [
                             Icon(Icons.favorite,
-                              color: Colors.pink[300],
-                              size: 16.0,
-                              semanticLabel: 'Text to announce in accessibility modes'),
-                            SizedBox(width: 5,),
+                                color: Colors.pink[300],
+                                size: 16.0,
+                                semanticLabel:
+                                    'Text to announce in accessibility modes'),
+                            SizedBox(
+                              width: 5,
+                            ),
                             Text('${_posts[index].likes}')
                           ],
                         )
@@ -165,8 +188,10 @@ class _CommunityPageState extends State<CommunityPage> {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: ((context) =>
-                                  PostPage(postId: _posts[index].postId))));
+                              builder: ((context) => PostPage(
+                                    postId: _posts[index].postId,
+                                    reloadPost: reloadPost,
+                                  ))));
                     },
                   );
                 } else if (_isLoading) {

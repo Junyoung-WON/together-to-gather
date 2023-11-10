@@ -5,9 +5,11 @@ import 'package:to_gather_together/widgets/comments_view.dart';
 import 'package:to_gather_together/widgets/comment_widget.dart';
 
 class PostPage extends StatefulWidget {
-  const PostPage({Key? key, required this.postId}) : super(key: key);
+  const PostPage({Key? key, required this.postId, required this.reloadPost})
+      : super(key: key);
 
   final int postId;
+  final Function(int) reloadPost;
 
   @override
   State<PostPage> createState() => _PostPageState();
@@ -19,14 +21,16 @@ class _PostPageState extends State<PostPage> {
   late String writer = "";
   late String regDate = "";
   late int likes = 0;
+  late bool isLike = false;
   late List<dynamic> commentsData = [];
-  bool loadFailure = false;
+  bool postLoadFailure = false;
+  bool likeLoadFailure = false;
 
   @override
   void initState() {
     super.initState();
-    loadFailure = false;
     getPost();
+    getLikes();
   }
 
   void getPost() async {
@@ -37,6 +41,7 @@ class _PostPageState extends State<PostPage> {
       // response의 첫번째 요소는 게시글 정보
       // 두번째 요소는 댓글 정보 리스트
       setState(() {
+        postLoadFailure = false;
         title = postInfo['title'];
         writer = postInfo['nickname'];
         content = postInfo['content'];
@@ -47,7 +52,23 @@ class _PostPageState extends State<PostPage> {
     } catch (error) {
       print("에러가 발생했습니다.\n$error");
       setState(() {
-        loadFailure = true;
+        postLoadFailure = true;
+      });
+    }
+  }
+
+  void getLikes() async {
+    try {
+      var response = await likeRequest(widget.postId, 'check');
+      setState(() {
+        likeLoadFailure = false;
+        likes = response['likes'];
+        isLike = response['islike'];
+      });
+    } catch (error) {
+      print("에러가 발생했습니다.\n$error");
+      setState(() {
+        likeLoadFailure = true;
       });
     }
   }
@@ -75,7 +96,7 @@ class _PostPageState extends State<PostPage> {
                     padding:
                         EdgeInsets.symmetric(vertical: 10.0, horizontal: 12.0),
                     child: Visibility(
-                      visible: !loadFailure,
+                      visible: !postLoadFailure,
                       replacement: Center(
                           child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -145,21 +166,44 @@ class _PostPageState extends State<PostPage> {
                           Container(
                             padding: EdgeInsets.all(5.0),
                             decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.all(Radius.circular(10.0))
-                            ),
+                                color: isLike
+                                    ? Colors.grey[300]
+                                    : Colors.grey[100],
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(10.0))),
                             child: InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 // 좋아요 누르기
+                                try {
+                                  var response =
+                                      await likeRequest(widget.postId, 'push');
+                                  setState(() {
+                                    likeLoadFailure = false;
+                                    likes = response['likes'];
+                                    isLike = response['islike'];
+                                  });
+                                  widget.reloadPost(widget.postId);
+                                } catch (error) {
+                                  print("에러가 발생했습니다.\n$error");
+                                  setState(() {
+                                    likeLoadFailure = true;
+                                  });
+                                }
                               },
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.favorite,
-                                    color: Colors.pink[300],
-                                    size: 16.0,
-                                    semanticLabel: 'Text to announce in accessibility modes'),
-                                  SizedBox(width: 5,),
+                                  Icon(
+                                      isLike
+                                          ? Icons.favorite
+                                          : Icons.favorite_outline,
+                                      color: Colors.pink[300],
+                                      size: 16.0,
+                                      semanticLabel:
+                                          'Text to announce in accessibility modes'),
+                                  SizedBox(
+                                    width: 5,
+                                  ),
                                   Text('$likes')
                                 ],
                               ),
@@ -173,7 +217,7 @@ class _PostPageState extends State<PostPage> {
                               thickness: 2,
                             ),
                           ),
-                          
+
                           // 댓글 내용
                           CommentsViewWidget(commentsData: commentsData)
                         ],
