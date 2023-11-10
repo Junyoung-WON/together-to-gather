@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:to_gather_together/http/set_dio.dart';
+import 'package:http_parser/http_parser.dart';
 
 Future<dynamic> getWeatherReq() async {
   var dio = await initDio();
@@ -40,7 +42,7 @@ Future<dynamic> getWeatherReq() async {
 }
 
 Future<dynamic> getAnimalInfoReq(
-  String regNo, String ownerName, String ownerBirth) async {
+    String regNo, String ownerName, String ownerBirth) async {
   var options = BaseOptions(
     baseUrl: 'http://apis.data.go.kr',
     connectTimeout: 5000,
@@ -105,7 +107,6 @@ Future<dynamic> sendLocations(dynamic locations) async {
   return null;
 }
 
-
 // 산책로 추천을 받은 특정 경로에 대한 정보를 조회(trailId, latitude, longitude) 이걸 맵에 표시
 Future<dynamic> viewRecommendedTrail(String trail, dynamic myLocation) async {
   var dio = await initDio();
@@ -133,10 +134,10 @@ Future<dynamic> viewRecommendedTrail(String trail, dynamic myLocation) async {
 // 사용자가 요구하는 산책로 추천 키워드를 서버로 전송하는 http
 Future<dynamic> sendKeyword(
     dynamic keywords, dynamic myLocation, Function processResponseData) async {
-  var dio = testDioReturn();
+  var dio = await initDio();
   var latitude = (myLocation[0]['latitude']);
   var longitude = (myLocation[0]['longitude']);
-  var response = await dio.post('/walkingTrail/recommend', data: {
+  var response = await dio!.post('/walkingTrail/recommend', data: {
     "keywords": keywords,
     "latitude": latitude,
     "longitude": longitude
@@ -154,8 +155,8 @@ Future<dynamic> sendKeyword(
 
 // 사용자가 추천 산책로를 사용한 후 평점을 서버로 전송하는 http
 Future<dynamic> sendStarRating(String trailId, double rating) async {
-  var dio = testDioReturn();
-  var response = await dio
+  var dio = await initDio();
+  var response = await dio!
       .post('/walkingTrail/eval', data: {"trailId": trailId, "vote": rating});
   print('status code : ${response.statusCode}');
   // 전송 성공 시
@@ -169,14 +170,14 @@ Future<dynamic> sendStarRating(String trailId, double rating) async {
 
 Future<dynamic> pricePredictor(
     String category, String title, String product_name, String content) async {
-  var dio = testDioReturn();
+  var dio = await initDio();
   FormData formData = FormData.fromMap({
     "category": category,
     "title": title,
     "product_name": product_name,
     'content': content,
   });
-  var response = await dio.post('/flea/get_price', data: formData);
+  var response = await dio!.post('/flea/get_price', data: formData);
   print('status code : ${response.statusCode}');
 
   if (response.statusCode == 200) {
@@ -229,8 +230,8 @@ Future<dynamic> sendProduct(String contact, String title, String content,
 }
 
 Future<dynamic> productsView() async {
-  var dio = testDioReturn();
-  var response = await dio.get('/flea/get_fleas');
+  var dio = await initDio();
+  var response = await dio!.get('/flea/get_fleas');
   print('status code : ${response.statusCode}');
   if (response.statusCode == 200) {
     var data = response.data;
@@ -260,12 +261,12 @@ Future<dynamic> productDetaileView(int id) async {
 }
 
 Future<dynamic> productSalesStatus(int id) async {
-  var dio = testDioReturn();
+  var dio = await initDio();
 
   FormData formData = FormData.fromMap({
     "id": id,
   });
-  var response = await dio.post('/flea/soldout_flea', data: formData);
+  var response = await dio!.post('/flea/soldout_flea', data: formData);
   print('status code : ${response.statusCode}');
 
   if (response.statusCode == 200) {

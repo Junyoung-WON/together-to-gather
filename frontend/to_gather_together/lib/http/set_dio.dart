@@ -14,7 +14,7 @@ Future<List<String?>> getTgtToken() async {
 
 // Dio에 대한 옵션 설정 및 객체 생성 함수
 Future<Dio?> initDio() async {
-  List results = await getTgtToken() as List<String>;
+  List<String?> results = await getTgtToken();
   String? accessToken = results[0] as String;
   String? authType = results[1] as String;
   if (accessToken.isNotEmpty && authType.isNotEmpty) {
