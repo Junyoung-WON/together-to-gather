@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
+import 'package:to_gather_together/calendar/calendar.dart';
 import 'package:to_gather_together/pages/register/dog_info_page.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 import 'package:to_gather_together/pages/splsh_screen.dart';
 import 'package:to_gather_together/pages/walking/star_rating_page.dart';
 import 'package:to_gather_together/pages/walking/walk_together.dart';
-
-// for test
 import 'package:to_gather_together/pages/register/dog_info_page.dart';
 import 'package:to_gather_together/pages/register/register_page.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-void main() {
+Future<void> main() async {
   KakaoSdk.init(
     nativeAppKey: '46e40015e8e72eda888968a754148647',
   );
+  await initializeDateFormatting();
   runApp(MyApp());
 }
 

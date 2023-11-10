@@ -313,3 +313,55 @@ Future<dynamic> productSalesStatus(int id) async {
   }
   return null;
 }
+
+Future<dynamic> viewCalendarList() async {
+  var dio = await initDio(); // await 키워드를 추가하여 완료를 기다립니다.
+  if (dio != null) {
+    // Dio 객체가 null이 아닌 경우에만 요청을 진행합니다.
+    var response = await dio.get('/calendar/get');
+    if (response.statusCode == 200) {
+      print("성공");
+      return response.data;
+    }
+  } else {
+    print('Dio 객체가 null입니다. 토큰을 확인하세요.');
+  }
+  return null; // 오류가 발생하거나 Dio 객체가 null인 경우 null을 반환합니다.
+}
+
+Future<dynamic> sendCalendarPhoto(
+    String content, XFile image, String time_stamp) async {
+  // 토큰이 포함된 Dio 인스턴스를 가져옵니다.
+  var dio = await initDio();
+  if (dio == null) {
+    throw Exception('Dio initialization failed due to null access token');
+  }
+
+  String fileName = image.name; // 파일의 이름을 가져옴
+
+  // 이미지를 MultipartFile로 변환
+  MultipartFile multipartFile = await MultipartFile.fromFile(
+    image.path,
+    filename: fileName,
+    contentType: MediaType('image', 'png'), // PNG 형식을 지정
+  );
+
+  // FormData 생성
+  FormData formData = FormData.fromMap({
+    "content": content,
+    "image": multipartFile, // MultipartFile 추가
+    "time_stamp": time_stamp,
+  });
+
+  // 서버에 POST 요청
+  var response = await dio.post('/calendar/upload', data: formData);
+  print('status code : ${response.statusCode}');
+
+  if (response.statusCode == 200) {
+    var data = response.data;
+    print('response.data : $data');
+    return data; // 서버 응답 반환
+  } else {
+    throw Exception('Failed to upload product');
+  }
+}
