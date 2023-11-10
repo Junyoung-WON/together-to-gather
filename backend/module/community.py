@@ -43,7 +43,7 @@ def get_post():
         print(result)
         columns = ['post_id','user_id','authType','nickname','title','content','timeStamp','likes']
         data_list = []
-        for row in result:
+        for row in result[:-1]:
             row_data = dict(zip(columns, row))
             # datetime 객체를 문자열로 변환합니다.
             row_data['timeStamp'] = row_data['timeStamp'].strftime('%Y-%m-%d %H:%M:%S')
@@ -80,7 +80,7 @@ def view_post():
         post = sql.view_post(post_id)[0]
         #print(post)
 
-        row_data = list(post)
+        row_data = list(post)[:-1]
         
         row_data[6] = row_data[6].strftime('%Y-%m-%d %H:%M:%S')
         #print(row_data)

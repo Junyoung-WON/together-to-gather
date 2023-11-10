@@ -21,8 +21,9 @@ def save_post(user_id,authType,nickname,title,content):
     db = db_connector()
     with db.cursor() as cursor:
         likes = 0
-        query = "insert into post(user_id,authType,nickname,title,content,likes)values (%s, %s, %s,%s,%s,%s)"
-        cursor.execute(query,(user_id,authType,nickname,title,content,likes))
+        likes_id = ""
+        query = "insert into post(user_id,authType,nickname,title,content,likes,likes_id)values (%s, %s, %s,%s,%s,%s,%s)"
+        cursor.execute(query,(user_id,authType,nickname,title,content,likes,likes_id))
         #result = cursor.fetchall()
         db.commit()
         db.close()
