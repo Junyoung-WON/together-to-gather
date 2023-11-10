@@ -8,7 +8,7 @@ from module import walkingTrail
 from module import fleaMarket
 from module import community
 from module import mypage
-from backend.module import calendar_api
+from module import calendar_api
 
 from ultralytics import YOLO 
 import pymysql
