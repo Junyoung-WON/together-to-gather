@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/pages/community.dart';
+import 'package:to_gather_together/pages/community_page.dart';
 import 'package:to_gather_together/pages/polyline_map.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 
