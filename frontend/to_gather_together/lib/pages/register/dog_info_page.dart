@@ -136,18 +136,19 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                   // 제출 및 동물 등록 조회
                   print('_regNo: $_regNo, _ownerName: $_ownerName');
                   var response = await getAnimalInfoReq(_regNo, _ownerName);
-                  if (response['check'] == 'ok' || response['check'] == 'certificated') {
+                  if (response['check'] == 'ok' ||
+                      response['check'] == 'certificated') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('동물등록 조회에 성공하였습니다!\n강아지 정보를 마저 작성해주세요.'),
                       duration: Duration(seconds: 4),
                     ));
-                    Navigator.push(context,
-                      MaterialPageRoute(
-                        builder: (context)
-                          => RegisterPage(dogData : response, authType : widget.authType),
-                      )
-                    );
-                  } else if(response['check'] == 'existed dog') {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RegisterPage(
+                              dogData: response, authType: widget.authType),
+                        ));
+                  } else if (response['check'] == 'existed dog') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('이미 등록된 반려견 입니다!\n사용자의 프로필 이미지를 등록합니다.'),
                       duration: Duration(seconds: 4),
@@ -165,7 +166,8 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                     ));
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('동물등록번호 조회 서비스에 에러가 발생했습니다.\n나중에 다시 시도해주세요.'),
+                      content:
+                          Text('동물등록번호 조회 서비스에 에러가 발생했습니다.\n나중에 다시 시도해주세요.'),
                       duration: Duration(seconds: 4),
                     ));
                   }

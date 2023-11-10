@@ -74,8 +74,9 @@ class _LoginPageState extends State<LoginPage> {
                             await storage.write(key: 'auth', value: 'kakao');
 
                             // 새로 발급받은 토큰으로 투개더 로그인 시도
-                            var result = await loginWithToken(accessToken, 'kakao');
-                            if(result['isLogin']){
+                            var result =
+                                await loginWithToken(accessToken, 'kakao');
+                            if (result['isLogin']) {
                               // 기존 사용자(DB에 존재하는 사용자)
                               if (existUser) {
                                 Navigator.push(
@@ -91,8 +92,8 @@ class _LoginPageState extends State<LoginPage> {
                                 Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: ((context) =>
-                                            GetDogInfoPage(authType: 'kakao'))));
+                                        builder: ((context) => GetDogInfoPage(
+                                            authType: 'kakao'))));
                               }
                             }
                           },
