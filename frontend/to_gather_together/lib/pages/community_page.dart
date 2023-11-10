@@ -140,10 +140,25 @@ class _CommunityPageState extends State<CommunityPage> {
                 if (index < _posts.length) {
                   return ListTile(
                     title: Text(_posts[index].title),
-                    subtitle: Text(
-                      _posts[index].content,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
+                    subtitle: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          _posts[index].content,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                        Row(
+                          children: [
+                            Icon(Icons.favorite,
+                              color: Colors.pink[300],
+                              size: 16.0,
+                              semanticLabel: 'Text to announce in accessibility modes'),
+                            SizedBox(width: 5,),
+                            Text('${_posts[index].likes}')
+                          ],
+                        )
+                      ],
                     ),
                     onTap: () {
                       // 클릭 시 해당 게시글 페이지로 이동
