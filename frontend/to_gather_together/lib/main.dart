@@ -6,7 +6,7 @@ import 'package:to_gather_together/pages/splsh_screen.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import 'package:to_gather_together/pages/reg_profile_page.dart';
 import 'package:to_gather_together/pages/polyline_map.dart';
-import 'package:to_gather_together/pages/community.dart';
+import 'package:to_gather_together/pages/community_page.dart';
 import 'package:to_gather_together/pages/dog_info_page.dart';
 import 'package:to_gather_together/pages/register_page.dart';
 
