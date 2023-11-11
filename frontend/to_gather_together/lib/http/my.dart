@@ -7,7 +7,7 @@ Future<List<dynamic>> getMyPageInfo() async {
 
   print('status code : ${response.statusCode}');
   var data = response.data;
-  print('response.data: $data');
+  // print('response.data: $data');
   if (response.statusCode == 200) {
     return data;
   }
