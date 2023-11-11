@@ -22,8 +22,7 @@ class _MainPageState extends State<MainPage>
   @override
   void initState() {
     super.initState();
-    _controller = TabController(
-        vsync: this, length: 5, initialIndex: widget.initialPageIndex);
+    _controller = TabController(vsync: this, length: 5, initialIndex: 2);
     getUserProfile();
   }
 
@@ -33,6 +32,10 @@ class _MainPageState extends State<MainPage>
     super.dispose();
   }
 
+  void goToTab(int index) {
+    _controller.animateTo(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,7 +43,7 @@ class _MainPageState extends State<MainPage>
         controller: _controller,
         physics: NeverScrollableScrollPhysics(),
         children: <Widget>[
-          CommunityPage(),
+          CommunityPage(goToTab: goToTab),
           FleaMarket(),
           PolylineMap(), //walk
           MyPage(), // 네 번째 탭 컨텐츠
@@ -54,4 +57,4 @@ class _MainPageState extends State<MainPage>
   }
 }
 
-late UserProfile userProfile = UserProfile(nickname: '', imageUrl: '');
+// late UserProfile userProfile = UserProfile(nickname: '', imageUrl: '');
