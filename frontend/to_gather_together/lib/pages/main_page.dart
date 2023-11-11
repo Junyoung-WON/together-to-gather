@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/calendar/calendar.dart';
-import 'package:to_gather_together/pages/flea_market/product_registration.dart';
+import 'package:to_gather_together/models/user_profile.dart';
 import 'package:to_gather_together/pages/community_page.dart';
+import 'package:to_gather_together/pages/my_page.dart';
 import 'package:to_gather_together/pages/walking/walk_together.dart';
 import 'package:to_gather_together/widgets/bottom_nav.dart';
 import 'package:to_gather_together/pages/flea_market/flea_market.dart';
@@ -21,14 +22,18 @@ class _MainPageState extends State<MainPage>
   @override
   void initState() {
     super.initState();
-    _controller = TabController(
-        vsync: this, length: 5, initialIndex: widget.initialPageIndex);
+    _controller = TabController(vsync: this, length: 5, initialIndex: 2);
+    getUserProfile();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void goToTab(int index) {
+    _controller.animateTo(index);
   }
 
   @override
@@ -38,10 +43,10 @@ class _MainPageState extends State<MainPage>
         controller: _controller,
         physics: NeverScrollableScrollPhysics(),
         children: <Widget>[
-          CommunityPage(),
+          CommunityPage(goToTab: goToTab),
           FleaMarket(),
           PolylineMap(), //walk
-          Container(), // 네 번째 탭 컨텐츠
+          MyPage(), // 네 번째 탭 컨텐츠
           PhotoCalendar() // 다섯 번째 탭 컨텐츠
         ],
       ),
@@ -51,3 +56,5 @@ class _MainPageState extends State<MainPage>
     );
   }
 }
+
+// late UserProfile userProfile = UserProfile(nickname: '', imageUrl: '');

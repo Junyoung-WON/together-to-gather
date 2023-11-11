@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:to_gather_together/http/set_dio.dart';
 
 // 게시물을 로딩하기 위한 요청(무한스크롤)
@@ -11,10 +9,10 @@ Future<dynamic> getPosts(int postId, [String? search]) async {
       queryParameters: {'post_id': postId, 'search': search});
 
   print('status code : ${response.statusCode}');
-  // 게시물 조회 성공 시
   var data = response.data;
-  print('response.data : $data');
+  // 게시물 조회 성공 시
   if (response.statusCode == 200) {
+    print("게시물 목록 조회 성공");
     return data;
   }
   return null;
@@ -88,12 +86,12 @@ Future<dynamic> getProfile() async {
 
   // 프로필 정보 요청
   var response = await dio!.get('/community/get_profile');
-
+  // print(response);
   print('status code : ${response.statusCode}');
   var data = response.data;
-  // print('response.data : $data');
   // 정상적인 요청이 수행되면
   if (response.statusCode == 200) {
+    print("프로필 정보 불러오기 성공");
     return data;
   }
   return null;
@@ -111,7 +109,7 @@ Future<dynamic> likeRequest(int postId, String type) async {
   print('response.data : $data');
   // "islike": true/false(사용자가 좋아요를 누른 상태)
   // "likes": 1(개수)
-  
+
   // 정상적인 요청이 수행되면
   if (response.statusCode == 200) {
     print("좋아요 조회 성공");

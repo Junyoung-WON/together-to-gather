@@ -5,11 +5,11 @@ import 'package:to_gather_together/widgets/comments_view.dart';
 import 'package:to_gather_together/widgets/comment_widget.dart';
 
 class PostPage extends StatefulWidget {
-  const PostPage({Key? key, required this.postId, required this.reloadPost})
+  const PostPage({Key? key, required this.postId, this.reloadPost})
       : super(key: key);
 
   final int postId;
-  final Function(int) reloadPost;
+  final Function(int)? reloadPost;
 
   @override
   State<PostPage> createState() => _PostPageState();
@@ -182,7 +182,7 @@ class _PostPageState extends State<PostPage> {
                                     likes = response['likes'];
                                     isLike = response['islike'];
                                   });
-                                  widget.reloadPost(widget.postId);
+                                  widget.reloadPost!(widget.postId);
                                 } catch (error) {
                                   print("에러가 발생했습니다.\n$error");
                                   setState(() {

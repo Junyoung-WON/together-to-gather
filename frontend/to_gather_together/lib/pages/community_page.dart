@@ -1,13 +1,14 @@
-import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/community.dart';
 import 'package:to_gather_together/pages/post_page.dart';
 import 'package:to_gather_together/pages/write_post.dart';
 import 'package:to_gather_together/models/post.dart';
+import 'package:to_gather_together/models/user_profile.dart' as user;
 
 class CommunityPage extends StatefulWidget {
-  const CommunityPage({super.key});
+  const CommunityPage({super.key, required this.goToTab});
+
+  final Function(int) goToTab;
 
   @override
   State<CommunityPage> createState() => _CommunityPageState();
@@ -18,8 +19,6 @@ class _CommunityPageState extends State<CommunityPage> {
   bool _isLoading = false;
   int _lastPostId = 0;
   late List<Post> _posts = [];
-  late String _nickname = "";
-  late Uint8List _image = Uint8List(0);
 
   @override
   void initState() {
@@ -27,7 +26,6 @@ class _CommunityPageState extends State<CommunityPage> {
     _posts = [];
     _lastPostId = 0;
     _loadMorePosts();
-    _getProfile();
     _scrollController.addListener(_onScroll);
   }
 
@@ -35,15 +33,6 @@ class _CommunityPageState extends State<CommunityPage> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _getProfile() async {
-    var response = await getProfile();
-    if (response != null) {
-      _image = base64Decode(response['image']);
-      _nickname = response['nickname'];
-    }
-    print(_image);
   }
 
   void _onScroll() {
@@ -66,15 +55,7 @@ class _CommunityPageState extends State<CommunityPage> {
       // 데이터 가져오기가 완료되면, 리스트에 새 데이터를 추가합니다.
       setState(() {
         _posts.addAll(List<Post>.generate(
-            response.length,
-            (index) => Post(
-                response[index]['post_id'],
-                response[index]['title'],
-                response[index]['nickname'],
-                response[index]['content'],
-                response[index]['timeStamp'],
-                response[index]['user_id'],
-                response[index]['likes'])));
+            response.length, (index) => Post.fromJson(response[index])));
         _lastPostId = _posts.last.postId;
       });
       setState(() {
@@ -90,14 +71,7 @@ class _CommunityPageState extends State<CommunityPage> {
       if (post.postId == response[0]['post_id']) {
         print('find it!');
         setState(() {
-          _posts[index] = Post(
-              response[0]['post_id'],
-              response[0]['title'],
-              response[0]['nickname'],
-              response[0]['content'],
-              response[0]['timeStamp'],
-              response[0]['user_id'],
-              response[0]['likes']);
+          _posts[index] = Post.fromJson(response[0]);
         });
       }
     });
@@ -111,28 +85,26 @@ class _CommunityPageState extends State<CommunityPage> {
         actions: [
           InkWell(
             onTap: () {
-              // 마이페이지로 이동하는 로직을 추후에 구현
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(builder: (context) => MyPage()),
-              // );
+              // 마이페이지로 이동
+              widget.goToTab(3);
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                CircleAvatar(
-                  backgroundImage: _image.isEmpty
-                      ? AssetImage("assets/images/togather_logo.png")
-                          as ImageProvider
-                      : MemoryImage(_image),
-                  backgroundColor: Colors.black26,
-                  onBackgroundImageError: (exception, stackTrace) {
-                    Text('$_nickname[0]');
-                  },
-                  radius: 16,
-                ),
+                user.userProfile.imageBytes.isEmpty
+                    ? CircularProgressIndicator()
+                    : CircleAvatar(
+                        backgroundImage:
+                            MemoryImage(user.userProfile.imageBytes),
+                        backgroundColor: Colors.black26,
+                        onBackgroundImageError: (exception, stackTrace) {
+                          print(exception);
+                          print(stackTrace);
+                        },
+                        radius: 16,
+                      ),
                 SizedBox(width: 8), // 여백
-                Text(_nickname),
+                Text(user.userProfile.nickname),
               ],
             ),
           ),
@@ -168,7 +140,7 @@ class _CommunityPageState extends State<CommunityPage> {
                   return ListTile(
                     title: Text(_posts[index].title),
                     subtitle: Column(
-                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           _posts[index].content,
@@ -177,11 +149,11 @@ class _CommunityPageState extends State<CommunityPage> {
                         ),
                         Row(
                           children: [
-                            Icon(Icons.favorite,
-                                color: Colors.pink[300],
-                                size: 16.0,
-                                semanticLabel:
-                                    'Text to announce in accessibility modes'),
+                            Icon(
+                              Icons.favorite,
+                              color: Colors.pink[300],
+                              size: 16.0,
+                            ),
                             SizedBox(
                               width: 5,
                             ),
