@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/community.dart';
+import 'package:to_gather_together/pages/main_page.dart';
 import 'package:to_gather_together/pages/post_page.dart';
 import 'package:to_gather_together/pages/write_post.dart';
 import 'package:to_gather_together/models/post.dart';
@@ -18,8 +19,6 @@ class _CommunityPageState extends State<CommunityPage> {
   bool _isLoading = false;
   int _lastPostId = 0;
   late List<Post> _posts = [];
-  late String _nickname = "";
-  late Uint8List _image = Uint8List(0);
 
   @override
   void initState() {
@@ -27,7 +26,6 @@ class _CommunityPageState extends State<CommunityPage> {
     _posts = [];
     _lastPostId = 0;
     _loadMorePosts();
-    _getProfile();
     _scrollController.addListener(_onScroll);
   }
 
@@ -35,15 +33,6 @@ class _CommunityPageState extends State<CommunityPage> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _getProfile() async {
-    var response = await getProfile();
-    if (response != null) {
-      _image = base64Decode(response['image']);
-      _nickname = response['nickname'];
-    }
-    print(_image);
   }
 
   void _onScroll() {
@@ -62,7 +51,7 @@ class _CommunityPageState extends State<CommunityPage> {
 
     // 여기서 서버로부터 데이터를 비동기적으로 가져오는 로직을 구현합니다.
     var response = await getPosts(_lastPostId);
-    if (response != null) {
+    if (response.length > 0) {
       // 데이터 가져오기가 완료되면, 리스트에 새 데이터를 추가합니다.
       setState(() {
         _posts.addAll(List<Post>.generate(
@@ -120,19 +109,18 @@ class _CommunityPageState extends State<CommunityPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                CircleAvatar(
-                  backgroundImage: _image.isEmpty
-                      ? AssetImage("assets/images/togather_logo.png")
-                          as ImageProvider
-                      : MemoryImage(_image),
+                userProfile.imageBytes.isEmpty ? CircularProgressIndicator()
+                : CircleAvatar(
+                  backgroundImage: MemoryImage(userProfile.imageBytes),
                   backgroundColor: Colors.black26,
                   onBackgroundImageError: (exception, stackTrace) {
-                    Text('$_nickname[0]');
+                    print(exception);
+                    print(stackTrace);
                   },
                   radius: 16,
                 ),
                 SizedBox(width: 8), // 여백
-                Text(_nickname),
+                Text(userProfile.nickname),
               ],
             ),
           ),
