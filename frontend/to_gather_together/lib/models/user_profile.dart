@@ -18,9 +18,15 @@ class UserProfile {
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(nickname: json['nickname'], imageUrl: json['image']);
   }
+
+  @override
+  String toString() {
+    // toString 메서드에서는 너무 긴 문자열이나, 이미지의 base64 문자열은 생략할 수 있습니다.
+    return 'UserProfile(nickname: $nickname, \nimageUrl: $imageUrl, \nimageBytes: $imageBytes)';
+  }
 }
 
-UserProfile userProfile = UserProfile();
+late UserProfile userProfile = UserProfile();
 
 void getUserProfile() async {
   var response = await getProfile();
