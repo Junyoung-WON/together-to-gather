@@ -33,8 +33,8 @@ class MyApp extends StatelessWidget {
       // home: RegisterPage(),
       // home: RegProfilePage(),
       // home: MainPage(),
-      home: MyPage(),
-      // home: SplashScreen(),
+      // home: MyPage(),
+      home: SplashScreen(),
     );
   }
 }
