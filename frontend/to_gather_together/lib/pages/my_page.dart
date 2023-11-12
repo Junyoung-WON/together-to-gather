@@ -5,7 +5,7 @@ import 'package:to_gather_together/http/my.dart';
 import 'package:to_gather_together/models/post.dart';
 import 'package:to_gather_together/models/user_profile.dart';
 import 'package:to_gather_together/pages/change_profile_page.dart';
-import 'package:to_gather_together/pages/flea_market/Product.dart';
+import 'package:to_gather_together/models/product.dart';
 import 'package:to_gather_together/pages/flea_market/product_detail_view.dart';
 import 'package:to_gather_together/pages/community/post_page.dart';
 

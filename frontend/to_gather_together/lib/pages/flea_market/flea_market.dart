@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/http.dart';
 import 'package:to_gather_together/pages/flea_market/product_detail_view.dart';
 import 'package:to_gather_together/pages/flea_market/product_registration.dart';
-import 'Product.dart';
+import 'package:to_gather_together/models/product.dart';
 import 'package:intl/intl.dart';
 
 class FleaMarket extends StatefulWidget {
