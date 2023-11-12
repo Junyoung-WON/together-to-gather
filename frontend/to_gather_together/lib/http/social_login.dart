@@ -23,22 +23,26 @@ Future<dynamic> signInWithKakao() async {
         : await UserApi.instance.loginWithKakaoAccount();
     print('token : $token');
 
+    // Dio 옵션 설정
     var options = BaseOptions(
       headers: {
         HttpHeaders.authorizationHeader: token.accessToken,
       },
     );
     var dio = Dio(options);
+
+    // 투개더 서버에 카카오 인증 토큰 전달
     const String kakaoOauthUrl = 'http://211.57.200.6:5001/user/kakao_oauth';
     var response = await dio.post(
       kakaoOauthUrl,
     );
     print('response status code: ${response.statusCode}');
+    print("카카오 로그인으로 인증 성공");
     print(response.data);
     var responseList = response.data;
     return responseList;
   } catch (error) {
-    print('카카오톡 로그인 실패');
+    print('카카오 로그인 인증 실패');
     print(error.toString());
     return null;
   }
