@@ -1,19 +1,19 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'package:flutter/material.dart';
-import 'package:table_calendar/table_calendar.dart';
-import 'package:to_gather_together/calendar/add_photo.dart';
-import 'package:to_gather_together/http/http.dart';
 import 'package:intl/intl.dart';
+import 'package:table_calendar/table_calendar.dart';
+import 'package:to_gather_together/pages/calendar/add_photo.dart';
+import 'package:to_gather_together/http/http.dart';
 
 class PhotoCalendar extends StatefulWidget {
+  const PhotoCalendar({super.key});
+
   @override
-  _PhotoCalendarState createState() => _PhotoCalendarState();
+  State<PhotoCalendar> createState() => _PhotoCalendarState();
 }
 
 class _PhotoCalendarState extends State<PhotoCalendar> {
-  CalendarFormat _calendarFormat = CalendarFormat.month;
+  final CalendarFormat _calendarFormat = CalendarFormat.month;
   DateTime _selectedDay = DateTime.now();
   DateTime _focusedDay = DateTime.now();
   Map<DateTime, List> _events = {};

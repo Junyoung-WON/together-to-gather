@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk/kakao_flutter_sdk.dart';
-import 'package:to_gather_together/calendar/calendar.dart';
+import 'package:to_gather_together/pages/calendar/calendar.dart';
 import 'package:to_gather_together/pages/flea_market/flea_market.dart';
 import 'package:to_gather_together/pages/my_page/my_page.dart';
 import 'package:to_gather_together/pages/register/dog_info_page.dart';

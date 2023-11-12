@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/calendar/calendar.dart';
+import 'package:to_gather_together/pages/calendar/calendar.dart';
 import 'package:to_gather_together/models/user_profile.dart';
 import 'package:to_gather_together/pages/community/community_page.dart';
 import 'package:to_gather_together/pages/my_page/my_page.dart';

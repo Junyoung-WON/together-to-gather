@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:to_gather_together/http/http.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 
@@ -11,7 +11,7 @@ class AddPhotoPage extends StatefulWidget {
   const AddPhotoPage({Key? key, required this.selectedDay}) : super(key: key);
 
   @override
-  _AddPhotoPageState createState() => _AddPhotoPageState();
+  State<AddPhotoPage> createState() => _AddPhotoPageState();
 }
 
 class _AddPhotoPageState extends State<AddPhotoPage> {
