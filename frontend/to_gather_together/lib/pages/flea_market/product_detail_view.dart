@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/http.dart';
-import 'package:to_gather_together/pages/flea_market/Product.dart';
+import 'package:to_gather_together/models/product.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 
 class ProductDetailPage extends StatefulWidget {
+  ProductDetailPage({super.key, required this.productDetail});
+  
   final Product productDetail;
 
-  ProductDetailPage({required this.productDetail});
   @override
-  _ProductDetailPageState createState() => _ProductDetailPageState();
+  State<ProductDetailPage> createState() => _ProductDetailPageState();
 }
 
 class _ProductDetailPageState extends State<ProductDetailPage> {
