@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/community.dart';
-import 'package:to_gather_together/pages/post_page.dart';
-import 'package:to_gather_together/pages/write_post.dart';
+import 'package:to_gather_together/pages/community/post_page.dart';
+import 'package:to_gather_together/pages/community/write_post.dart';
 import 'package:to_gather_together/models/post.dart';
 import 'package:to_gather_together/models/user_profile.dart' as user;
 
