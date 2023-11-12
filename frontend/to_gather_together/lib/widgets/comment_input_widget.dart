@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/http/community.dart';
+import 'package:to_gather_together/http/community_req.dart';
 
 class CommentInputWidget extends StatefulWidget {
   CommentInputWidget({Key? key, required this.postId, required this.reloadPost})

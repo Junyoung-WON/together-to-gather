@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:to_gather_together/http/community.dart';
+import 'package:to_gather_together/http/community_req.dart';
 
 class UserProfile {
   String nickname;

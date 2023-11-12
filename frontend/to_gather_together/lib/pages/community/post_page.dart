@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/http/community.dart';
+import 'package:to_gather_together/http/community_req.dart';
 import 'package:to_gather_together/widgets/comment_input_widget.dart';
 import 'package:to_gather_together/widgets/comments_view.dart';
-import 'package:to_gather_together/widgets/comment_widget.dart';
 
 class PostPage extends StatefulWidget {
   const PostPage({Key? key, required this.postId, this.reloadPost})

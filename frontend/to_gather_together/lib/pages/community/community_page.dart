@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:to_gather_together/http/community.dart';
+import 'package:to_gather_together/http/community_req.dart';
 import 'package:to_gather_together/pages/community/post_page.dart';
 import 'package:to_gather_together/pages/community/write_post.dart';
 import 'package:to_gather_together/models/post.dart';

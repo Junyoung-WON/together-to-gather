@@ -1,43 +1,4 @@
-import 'dart:io';
-import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
-// 액세스 토큰을 내부 저장소에서 꺼내오는 함수
-Future<String?> getTgtToken() async {
-  var storage = FlutterSecureStorage();
-  String? accessToken = await storage.read(key: 'access');
-  // print(accessToken);
-  return accessToken;
-}
-
-// 액세스 토큰을 내부 저장소에서 꺼내오는 함수
-Future<String?> getAuthType() async {
-  var storage = FlutterSecureStorage();
-  String? authType = await storage.read(key: 'auth');
-  // print(authType);
-  return authType;
-}
-
-// Dio에 대한 옵션 설정 및 객체 생성 함수
-Future<Dio?> initDio() async {
-  String? accessToken = await getTgtToken() as String;
-  String? authType = await getAuthType() as String;
-  if (accessToken.isNotEmpty && authType.isNotEmpty) {
-    var options = BaseOptions(
-      baseUrl: 'http://211.57.200.6:5001',
-      headers: {
-        HttpHeaders.authorizationHeader: 'Bearer $accessToken',
-        'authType': authType
-      },
-      // connectTimeout: 5000,
-      // receiveTimeout: 3000,
-    );
-    return Dio(options);
-  } else {
-    print('error : null access token');
-    return null;
-  }
-}
+import 'package:to_gather_together/http/set_dio.dart';
 
 // 동물등록번호와 사용자 정보를 투개더 서버로 보내 반려견 정보를 가져옴
 Future<dynamic> getAnimalInfoReq(String regNo, String ownerName) async {
@@ -66,15 +27,6 @@ Future<dynamic> getAnimalInfoReq(String regNo, String ownerName) async {
 Future<dynamic> sendDogRegInfo(dynamic regInfo) async {
   var dio = await initDio();
 
-  // for test
-  // print('${regInfo['dogRegNo']} : ${regInfo['dogRegNo'].runtimeType}');
-  // print('${regInfo['dogNm']} : ${regInfo['dogNm'].runtimeType}');
-  // print('${regInfo['sexNm']} : ${regInfo['sexNm'].runtimeType}');
-  // print('${regInfo['kindNm']} : ${regInfo['kindNm'].runtimeType}');
-  // print('${regInfo['size']} : ${regInfo['size'].runtimeType}');
-  // print('${regInfo['age']} : ${regInfo['age'].runtimeType}');
-  // print('${regInfo['personality']} : ${regInfo['personality'].runtimeType}');
-
   var response = await dio!.post('/dogreg', data: {
     // 동물 등록 번호
     'dogRegNo': regInfo['dogRegNo'],
@@ -96,7 +48,7 @@ Future<dynamic> sendDogRegInfo(dynamic regInfo) async {
   // 동물 등록 조회 성공 시
   if (response.statusCode == 200) {
     var data = response.data;
-    print('response.data : $data');
+    print("동물 등록 번호( ${regInfo['dogRegNo']} ) 조회 성공.");
     return data;
   }
   return null;
