@@ -169,12 +169,12 @@ Future<dynamic> sendStarRating(String trailId, double rating) async {
 }
 
 Future<dynamic> pricePredictor(
-    String category, String title, String product_name, String content) async {
+    String category, String title, String productName, String content) async {
   var dio = await initDio();
   FormData formData = FormData.fromMap({
     "category": category,
     "title": title,
-    "product_name": product_name,
+    "product_name": productName,
     'content': content,
   });
   var response = await dio!.post('/flea/get_price', data: formData);
@@ -189,18 +189,18 @@ Future<dynamic> pricePredictor(
 }
 
 Future<dynamic> sendProduct(String contact, String title, String content,
-    String category, int price, XFile item_image, String product_name) async {
+    String category, int price, XFile itemImage, String productName) async {
   // 토큰이 포함된 Dio 인스턴스를 가져옵니다.
   var dio = await initDio();
   if (dio == null) {
     throw Exception('Dio initialization failed due to null access token');
   }
 
-  String fileName = item_image.name; // 파일의 이름을 가져옴
+  String fileName = itemImage.name; // 파일의 이름을 가져옴
 
   // 이미지를 MultipartFile로 변환
   MultipartFile multipartFile = await MultipartFile.fromFile(
-    item_image.path,
+    itemImage.path,
     filename: fileName,
     contentType: MediaType('image', 'png'), // PNG 형식을 지정
   );
@@ -213,7 +213,7 @@ Future<dynamic> sendProduct(String contact, String title, String content,
     "category": category,
     "price": price,
     "item_image": multipartFile, // MultipartFile 추가
-    "product_name": product_name,
+    "product_name": productName,
   });
 
   // 서버에 POST 요청
@@ -293,7 +293,7 @@ Future<dynamic> viewCalendarList() async {
 }
 
 Future<dynamic> sendCalendarPhoto(
-    String content, XFile image, String time_stamp) async {
+    String content, XFile image, String timeStamp) async {
   // 토큰이 포함된 Dio 인스턴스를 가져옵니다.
   var dio = await initDio();
   if (dio == null) {
@@ -313,7 +313,7 @@ Future<dynamic> sendCalendarPhoto(
   FormData formData = FormData.fromMap({
     "content": content,
     "image": multipartFile, // MultipartFile 추가
-    "time_stamp": time_stamp,
+    "time_stamp": timeStamp,
   });
 
   // 서버에 POST 요청
@@ -329,14 +329,14 @@ Future<dynamic> sendCalendarPhoto(
   }
 }
 
-Future<dynamic> viewDetailCalendar(String time_stamp) async {
+Future<dynamic> viewDetailCalendar(String timeStamp) async {
   var dio = await initDio();
   if (dio == null) {
     throw Exception('Dio initialization failed due to null access token');
   }
 
   var response = await dio.get('/calendar/get_by_timestamp', queryParameters: {
-    "time_stamp": time_stamp,
+    "time_stamp": timeStamp,
   });
   print('status code : ${response.statusCode}');
   if (response.statusCode == 200) {
