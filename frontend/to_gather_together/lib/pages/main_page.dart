@@ -9,7 +9,7 @@ import 'package:to_gather_together/pages/flea_market/flea_market.dart';
 
 class MainPage extends StatefulWidget {
   final int initialPageIndex;
-  const MainPage({super.key, this.initialPageIndex = 0});
+  const MainPage({super.key, this.initialPageIndex = 2});
 
   @override
   State<MainPage> createState() => _MainPageState();
@@ -22,7 +22,8 @@ class _MainPageState extends State<MainPage>
   @override
   void initState() {
     super.initState();
-    _controller = TabController(vsync: this, length: 5, initialIndex: 2);
+    _controller = TabController(
+        vsync: this, length: 5, initialIndex: widget.initialPageIndex);
     getUserProfile();
   }
 
