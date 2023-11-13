@@ -4,7 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:geolocator/geolocator.dart';
 import 'package:to_gather_together/http/http.dart';
-import 'package:to_gather_together/pages/star_rating_page.dart';
+import 'package:to_gather_together/pages/walking/star_rating_page.dart';
 import 'package:to_gather_together/widgets/checkbox_list.dart';
 import 'package:to_gather_together/widgets/custom_button.dart';
 
@@ -208,6 +208,7 @@ class PolylineMapState extends State<PolylineMap> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         centerTitle: true,
         backgroundColor: Colors.white,
         actions: <Widget>[
@@ -373,6 +374,7 @@ class PolylineMapState extends State<PolylineMap> {
             },
             label: Text(_isWalking ? '산책 종료' : '산책 시작'),
             icon: Icon(Icons.directions_walk),
+            backgroundColor: _isWalking ? Colors.red : Colors.orange,
           ),
         ),
       ),

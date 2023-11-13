@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:to_gather_together/pages/dog_info_page.dart';
+import 'package:to_gather_together/pages/register/dog_info_page.dart';
 import 'package:to_gather_together/pages/login_page.dart';
 import 'package:to_gather_together/http/tgt_login.dart';
 import 'package:to_gather_together/pages/main_page.dart';
-import 'package:to_gather_together/pages/reg_profile_page.dart';
+import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 
 // 어플 시작 시 첫 로딩 화면(인트로 화면)
 // 로고, 어플 이름
@@ -48,9 +48,14 @@ class _SplashScreenState extends State<SplashScreen> {
         if (checkCode == 2) {
           // DB에 존재하는 사용자, 자동 로그인 진행
           print("로그인 토큰으로 로그인에 성공하였습니다. 잠시 후 메인페이지로 이동합니다.");
-          Navigator.push(
-              context, MaterialPageRoute(builder: ((context) => MainPage())));
-        } else if (checkCode == 0) {
+          // 로그인에 성공한 후 메인 페이지로 이동
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+                builder: (context) => MainPage()), // Calendar 탭으로 이동
+            (Route<dynamic> route) => false, // 모든 이전 페이지를 제거
+          );
+        } else {
           // DB에는 아직 없는(회원가입 절차 미완) 신규 사용자, 회원가입 진행
           Navigator.push(
               context,
@@ -58,21 +63,25 @@ class _SplashScreenState extends State<SplashScreen> {
                   builder: ((context) => GetDogInfoPage(
                         authType: authType!,
                       ))));
-        } else if (checkCode == 1) {
-          // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
-          print("사진 등록이 안된 사용자, 사진 업로드 화면으로 이동합니다.");
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: ((context) => RegProfilePage())));
         }
+        // else if (checkCode == 1) {
+        //   // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
+        //   print("사진 등록이 안된 사용자, 사진 업로드 화면으로 이동합니다.");
+        //   Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //           builder: ((context) => RegProfilePage())));
+        // }
       }
       // 로그인 실패 시
       else {
         // 토큰이 없거나(신규 사용자) 만료됨(기존 사용자), 토큰 발급을 위해 소셜 로그인 진행
         print("투개더 로그인에 실패하였습니다. 소셜 로그인을 진행합니다.");
-        Navigator.push(
-            context, MaterialPageRoute(builder: ((context) => LoginPage())));
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: ((context) => LoginPage())),
+          (Route<dynamic> route) => false, // 모든 이전 라우트를 제거
+        );
       }
     });
   }

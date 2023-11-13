@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_gather_together/http/tgt_register.dart';
-import 'package:to_gather_together/pages/reg_profile_page.dart';
+import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -165,7 +165,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => RegProfilePage(),
+                                    builder: (context) => RegProfilePage(regNo: this.regData['dogRegNo']),
                                   ));
                             } else {
                               ScaffoldMessenger.of(context)
