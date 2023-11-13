@@ -35,7 +35,7 @@ def get_posts(post_id,search):
             query = "SELECT max(post_id) from post"
             cursor.execute(query)
             result = cursor.fetchall()[0][0]
-            post_id=str(result)
+            post_id=str(result+1)
         if(search==''):
             #query = "SELECT * FROM post WHERE post_id > %s ORDER BY post_id ASC LIMIT 20;"
             query = "SELECT * FROM post WHERE post_id < %s ORDER BY post_id DESC LIMIT 20;"
