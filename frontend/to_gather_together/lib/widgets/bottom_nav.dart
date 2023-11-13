@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 class Bottom extends StatelessWidget {
   final TabController controller;
-  const Bottom({super.key, required this.controller});
+  final Function(int) onPageSelected;
+  const Bottom({
+    super.key,
+    required this.controller,
+    required this.onPageSelected, // 페이지 변경 콜백을 생성자를 통해 받습니다.
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +22,9 @@ class Bottom extends StatelessWidget {
           indicatorColor: Colors.transparent,
           labelStyle:
               TextStyle(fontFamily: "Gowun", fontWeight: FontWeight.bold),
+          onTap: (index) {
+            onPageSelected(index);
+          },
           tabs: const <Widget>[
             Tab(
               icon: Icon(

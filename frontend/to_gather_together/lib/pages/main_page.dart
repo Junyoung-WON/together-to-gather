@@ -42,7 +42,7 @@ class _MainPageState extends State<MainPage>
     return Scaffold(
       body: TabBarView(
         controller: _controller,
-        physics: AlwaysScrollableScrollPhysics(),
+        physics: BouncingScrollPhysics(),
         children: <Widget>[
           CommunityPage(goToTab: goToTab),
           FleaMarket(),
@@ -53,6 +53,9 @@ class _MainPageState extends State<MainPage>
       ),
       bottomNavigationBar: Bottom(
         controller: _controller,
+        onPageSelected: (index) {
+          _controller.animateTo(index);
+        },
       ),
     );
   }
