@@ -48,8 +48,13 @@ class _SplashScreenState extends State<SplashScreen> {
         if (checkCode == 2) {
           // DB에 존재하는 사용자, 자동 로그인 진행
           print("로그인 토큰으로 로그인에 성공하였습니다. 잠시 후 메인페이지로 이동합니다.");
-          Navigator.push(
-              context, MaterialPageRoute(builder: ((context) => MainPage())));
+          // 로그인에 성공한 후 메인 페이지로 이동
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+                builder: (context) => MainPage()), // Calendar 탭으로 이동
+            (Route<dynamic> route) => false, // 모든 이전 페이지를 제거
+          );
         } else {
           // DB에는 아직 없는(회원가입 절차 미완) 신규 사용자, 회원가입 진행
           Navigator.push(
@@ -72,8 +77,11 @@ class _SplashScreenState extends State<SplashScreen> {
       else {
         // 토큰이 없거나(신규 사용자) 만료됨(기존 사용자), 토큰 발급을 위해 소셜 로그인 진행
         print("투개더 로그인에 실패하였습니다. 소셜 로그인을 진행합니다.");
-        Navigator.push(
-            context, MaterialPageRoute(builder: ((context) => LoginPage())));
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: ((context) => LoginPage())),
+          (Route<dynamic> route) => false, // 모든 이전 라우트를 제거
+        );
       }
     });
   }
