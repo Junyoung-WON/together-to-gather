@@ -190,8 +190,9 @@ def profileSet():
                 profileImage = path
                 sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
             except:
-                print('update')
+                print('update before')
                 sql.update_profile(id,profileImage)
+                print('update after')
             return {'check' : 'success'}
         else:
             if os.path.isfile(path):

@@ -115,13 +115,16 @@ def upload_profile(id,authType,profileImage):
 
 def regi_user(id,dogRegNo,nickname,authType,profileImage):
     db = db_connector()
-    with db.cursor() as cursor:
-        query = "insert into user(id,dogRegNo,nickname,authType,profileImage)values (%s, %s, %s,%s,%s)"
-        print(query)
-        cursor.execute(query,(id,dogRegNo,nickname,authType,profileImage))
-        print('success?')
-        db.commit()
-        db.close()
+    try:
+        with db.cursor() as cursor:
+            query = "insert into user(id,dogRegNo,nickname,authType,profileImage)values (%s, %s, %s,%s,%s)"
+            print(query)
+            cursor.execute(query,(id,dogRegNo,nickname,authType,profileImage))
+            print('success?')
+    except:
+        pass
+    db.commit()
+    db.close()
 
 def get_nicknames():
     db = db_connector()
@@ -239,7 +242,7 @@ def update_walkingTrail_vote(id, vote):
 def update_profile(id, profileImage):
     db = db_connector()
     with db.cursor() as cursor:
-        query = "UPDATE user SET profileImage = %s WHERE id = %s;"
+        query = "update user set profileImage=%s where id=%s;"
         cursor.execute(query, (profileImage, id))
         db.commit()
         db.close()
