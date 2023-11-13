@@ -104,7 +104,13 @@ class _CommunityPageState extends State<CommunityPage> {
                         radius: 16,
                       ),
                 SizedBox(width: 8), // 여백
-                Text(user.userProfile.nickname),
+                Text(
+                  user.userProfile.nickname,
+                  style: TextStyle(
+                      fontFamily: "Gowun",
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -112,14 +118,8 @@ class _CommunityPageState extends State<CommunityPage> {
         ],
         title: Text(
           '커뮤니티',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
         ),
         centerTitle: true,
-        foregroundColor: Colors.black,
-        backgroundColor: Colors.white,
       ),
       body: Column(
         children: [
@@ -192,6 +192,7 @@ class _CommunityPageState extends State<CommunityPage> {
               MaterialPageRoute(builder: ((context) => WritePostPage())));
         },
         child: Icon(Icons.edit),
+        backgroundColor: Colors.orange,
       ),
     );
   }

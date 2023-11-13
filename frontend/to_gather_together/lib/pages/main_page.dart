@@ -42,7 +42,7 @@ class _MainPageState extends State<MainPage>
     return Scaffold(
       body: TabBarView(
         controller: _controller,
-        physics: NeverScrollableScrollPhysics(),
+        physics: AlwaysScrollableScrollPhysics(),
         children: <Widget>[
           CommunityPage(goToTab: goToTab),
           FleaMarket(),

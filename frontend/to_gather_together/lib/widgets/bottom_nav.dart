@@ -7,14 +7,16 @@ class Bottom extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: Color.fromRGBO(255, 253, 247, 1),
       child: Container(
         height: 80, // 바텀바의 높이를 70으로 변경
         child: TabBar(
           controller: controller,
-          labelColor: Colors.black,
-          unselectedLabelColor: Colors.blue,
+          labelColor: Colors.orange,
+          unselectedLabelColor: Colors.black,
           indicatorColor: Colors.transparent,
+          labelStyle:
+              TextStyle(fontFamily: "Gowun", fontWeight: FontWeight.bold),
           tabs: const <Widget>[
             Tab(
               icon: Icon(

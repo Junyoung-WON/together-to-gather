@@ -27,13 +27,22 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: '투개더',
-      // 테스트를 위해 home 속성을 변경하게 될 텐데, import할 패키지와 함께 잘 확인하고 정리해주시기 바랍니다.
-      // home: GetDogInfoPage(),
-      // home: RegisterPage(),
-      // home: RegProfilePage(),
-      // home: MainPage(),
-      // home: MyPage(),
+      theme: ThemeData(
+        fontFamily: "Bori",
+        scaffoldBackgroundColor: Color.fromRGBO(255, 253, 247, 1),
+        appBarTheme: AppBarTheme(
+          elevation: 0,
+          color: Color.fromRGBO(255, 253, 247, 1),
+          titleTextStyle: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
+          iconTheme: IconThemeData(color: Colors.black),
+        ),
+      ),
       home: SplashScreen(),
     );
   }

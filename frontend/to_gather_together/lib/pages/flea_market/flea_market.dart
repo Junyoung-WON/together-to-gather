@@ -106,8 +106,9 @@ class _FleaMarketState extends State<FleaMarket> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: Text('플리마켓', style: TextStyle(color: Colors.black)),
+        title: Text('플리마켓'),
+        automaticallyImplyLeading: false,
+        centerTitle: true,
       ),
       body: FutureBuilder<List<Product>>(
         future: _productsFuture, // FutureBuilder에 Future를 연결합니다.

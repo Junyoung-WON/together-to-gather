@@ -208,6 +208,7 @@ class PolylineMapState extends State<PolylineMap> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         centerTitle: true,
         backgroundColor: Colors.white,
         actions: <Widget>[
@@ -373,6 +374,7 @@ class PolylineMapState extends State<PolylineMap> {
             },
             label: Text(_isWalking ? '산책 종료' : '산책 시작'),
             icon: Icon(Icons.directions_walk),
+            backgroundColor: Colors.orange,
           ),
         ),
       ),

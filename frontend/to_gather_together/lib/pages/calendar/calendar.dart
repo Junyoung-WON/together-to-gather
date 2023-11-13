@@ -55,6 +55,8 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
     return Scaffold(
       appBar: AppBar(
         title: Text('펫 캘린더'),
+        automaticallyImplyLeading: false,
+        centerTitle: true,
       ),
       body: Column(
         mainAxisSize: MainAxisSize.max,
@@ -122,6 +124,7 @@ class _PhotoCalendarState extends State<PhotoCalendar> {
       ),
       floatingActionButton: FloatingActionButton(
         child: Icon(Icons.add),
+        backgroundColor: Colors.orange,
         onPressed: () {
           // AddPhotoPage로 이동할 때 선택한 날짜를 전달
           Navigator.of(context).push(

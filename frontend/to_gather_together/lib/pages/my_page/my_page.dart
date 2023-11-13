@@ -168,14 +168,9 @@ class _MyPageState extends State<MyPage> {
         automaticallyImplyLeading: false,
         title: Text(
           '마이 페이지',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(),
         ),
         centerTitle: true,
-        foregroundColor: Colors.black,
-        backgroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -622,10 +617,13 @@ class _MyPageState extends State<MyPage> {
                                           // 해당 판매글로 이동
                                           print("$index번째 판매글 클릭");
                                           Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                                builder: (context) => ProductDetailPage(
-                                                    productDetail: _myProducts[index])));
+                                              context,
+                                              MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      ProductDetailPage(
+                                                          productDetail:
+                                                              _myProducts[
+                                                                  index])));
                                         },
                                         child: Column(
                                           crossAxisAlignment:
