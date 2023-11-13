@@ -162,7 +162,6 @@ def profileSet():
             dog_check = False
         
         # dog_check = True
-
         if dog_check:
             sql.upload_profile(get_jwt_identity(),request.headers.get('authType'),path)
             print('t')
@@ -171,24 +170,28 @@ def profileSet():
             dogNm = sql.get_dogName(dogRegNo)[0]
             print(dogNm)
             id = get_jwt_identity()
-            
-            exist_nick = sql.get_nicknames()
-            nicklist=[]
-            existlist=[]
-            r = re.compile('^('+dogNm+')\d{4}$')
-            for i in exist_nick:
-                if(r.match(i[0])!=None):
-                    nicklist.append(i[0])
-            if(nicklist==[]):
-                nickname = dogNm+'0001'
-            else:
-                nicklist.sort(reverse=True)
-                number = str(int(nicklist[0][-4:])+1).zfill(4)
-                nickname = dogNm+number
-            authType = request.headers.get('authType')
-            #profileImage = ''
-            profileImage = path
-            sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
+
+            try:
+                exist_nick = sql.get_nicknames()
+                nicklist=[]
+                existlist=[]
+                r = re.compile('^('+dogNm+')\d{4}$')
+                for i in exist_nick:
+                    if(r.match(i[0])!=None):
+                        nicklist.append(i[0])
+                if(nicklist==[]):
+                    nickname = dogNm+'0001'
+                else:
+                    nicklist.sort(reverse=True)
+                    number = str(int(nicklist[0][-4:])+1).zfill(4)
+                    nickname = dogNm+number
+                authType = request.headers.get('authType')
+                #profileImage = ''
+                profileImage = path
+                sql.regi_user(id,dogRegNo,nickname,authType,profileImage)
+            except:
+                print('update')
+                sql.update_profile(id,profileImage)
             return {'check' : 'success'}
         else:
             if os.path.isfile(path):

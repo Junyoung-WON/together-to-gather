@@ -234,3 +234,12 @@ def update_walkingTrail_vote(id, vote):
         cursor.execute(query, (vote_average, vote_count, id))
         db.commit()
         db.close()
+
+
+def update_profile(id, profileImage):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "UPDATE user SET profileImage = %s WHERE id = %s;"
+        cursor.execute(query, (profileImage, id))
+        db.commit()
+        db.close()
