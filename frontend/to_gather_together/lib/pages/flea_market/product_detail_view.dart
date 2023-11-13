@@ -5,7 +5,7 @@ import 'package:to_gather_together/pages/main_page.dart';
 
 class ProductDetailPage extends StatefulWidget {
   ProductDetailPage({super.key, required this.productDetail});
-  
+
   final Product productDetail;
 
   @override
@@ -85,13 +85,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
                   ),
                   SizedBox(height: 8.0), // 상하 여백 추가
-                  Text(
-                    widget.productDetail.description, // 가정된 내용 필드 'content'
-                    style: TextStyle(
-                      fontSize: 18.0, // 'title'보다 작은 폰트 사이즈
-                      fontWeight: FontWeight.normal, // 'title'보다 덜 두껍게
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -121,7 +114,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
             Divider(),
             // ... 기존 코드
-      
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Text(
