@@ -18,7 +18,7 @@ def get_fleaMarket():
     cursor = db.cursor()
     sql = """
             SELECT id, nickname, item_image, title, price, time_stamp, is_sold, category
-            FROM fleaMarket
+            FROM fleaMarket ORDER BY id DESC
             """
     cursor.execute(sql)
     result = cursor.fetchall()
