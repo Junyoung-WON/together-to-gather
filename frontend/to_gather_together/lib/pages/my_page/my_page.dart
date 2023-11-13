@@ -496,6 +496,8 @@ class _MyPageState extends State<MyPage> {
                                       child: ListTile(
                                         title: Text(
                                           _myPosts[index].title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold),
                                         ),
@@ -520,7 +522,7 @@ class _MyPageState extends State<MyPage> {
                                                                 .pink[300],
                                                             size: 16.0,
                                                             semanticLabel:
-                                                                'Text to announce in accessibility modes'),
+                                                                'the counts of likes'),
                                                         SizedBox(
                                                           width: 5,
                                                         ),
