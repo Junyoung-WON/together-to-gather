@@ -31,11 +31,18 @@ def save_post(user_id,authType,nickname,title,content):
 def get_posts(post_id,search):
     db = db_connector()
     with db.cursor() as cursor:
+        if(post_id=='0'):
+            query = "SELECT max(post_id) from post"
+            cursor.execute(query)
+            result = cursor.fetchall()[0][0]
+            post_id=str(result)
         if(search==''):
-            query = "SELECT * FROM post WHERE post_id > %s ORDER BY post_id ASC LIMIT 20;"
+            #query = "SELECT * FROM post WHERE post_id > %s ORDER BY post_id ASC LIMIT 20;"
+            query = "SELECT * FROM post WHERE post_id < %s ORDER BY post_id DESC LIMIT 20;"
             cursor.execute(query,post_id)
         else:
-            query = "SELECT * FROM post WHERE post_id > %s and (title like %s or content like %s) ORDER BY post_id ASC LIMIT 20;"
+            #query = "SELECT * FROM post WHERE post_id > %s and (title like %s or content like %s) ORDER BY post_id ASC LIMIT 20;"
+            query = "SELECT * FROM post WHERE post_id < %s and (title like %s or content like %s) ORDER BY post_id DESC LIMIT 20;"
             cursor.execute(query,(post_id,search,search))
         result = cursor.fetchall()
         db.commit()
