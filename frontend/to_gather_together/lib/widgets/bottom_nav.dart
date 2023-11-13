@@ -48,6 +48,16 @@ class Bottom extends StatelessWidget {
             ),
             Tab(
               icon: Icon(
+                Icons.calendar_month_sharp,
+                size: 18,
+              ),
+              child: Text(
+                '달력',
+                style: TextStyle(fontSize: 9),
+              ),
+            ),
+            Tab(
+              icon: Icon(
                 Icons.info_outline,
                 size: 18,
               ),
@@ -56,16 +66,6 @@ class Bottom extends StatelessWidget {
                 style: TextStyle(fontSize: 9),
               ),
             ),
-            Tab(
-              icon: Icon(
-                Icons.calendar_month_sharp,
-                size: 18,
-              ),
-              child: Text(
-                '달력',
-                style: TextStyle(fontSize: 9),
-              ),
-            )
           ],
         ),
       ),

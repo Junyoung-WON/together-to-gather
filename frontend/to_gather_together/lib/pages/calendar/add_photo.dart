@@ -91,7 +91,7 @@ class _AddPhotoPageState extends State<AddPhotoPage> {
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
                         builder: (context) =>
-                            MainPage(initialPageIndex: 4), // Calendar 탭으로 이동
+                            MainPage(initialPageIndex: 3), // Calendar 탭으로 이동
                       ),
                       (Route<dynamic> route) => false,
                     );

@@ -86,7 +86,7 @@ class _CommunityPageState extends State<CommunityPage> {
           InkWell(
             onTap: () {
               // 마이페이지로 이동
-              widget.goToTab(3);
+              widget.goToTab(4);
             },
             child: Row(
               mainAxisSize: MainAxisSize.min,

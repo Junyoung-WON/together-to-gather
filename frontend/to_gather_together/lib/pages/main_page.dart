@@ -47,8 +47,8 @@ class _MainPageState extends State<MainPage>
           CommunityPage(goToTab: goToTab),
           FleaMarket(),
           PolylineMap(), //walk
+          PhotoCalendar(), // 다섯 번째 탭 컨텐츠
           MyPage(), // 네 번째 탭 컨텐츠
-          PhotoCalendar() // 다섯 번째 탭 컨텐츠
         ],
       ),
       bottomNavigationBar: Bottom(
