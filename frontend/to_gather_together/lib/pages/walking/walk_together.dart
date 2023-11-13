@@ -374,7 +374,7 @@ class PolylineMapState extends State<PolylineMap> {
             },
             label: Text(_isWalking ? '산책 종료' : '산책 시작'),
             icon: Icon(Icons.directions_walk),
-            backgroundColor: Colors.orange,
+            backgroundColor: _isWalking ? Colors.red : Colors.orange,
           ),
         ),
       ),
