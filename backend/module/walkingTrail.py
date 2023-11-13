@@ -93,7 +93,7 @@ def recommendation():
         recommend = recommendationSystem(','.join(keywords))
         recommend.calculateSimilarity()
         results = recommend.findSim()
-    
+
     recommended = []
     for i in range(3):
         result = []
@@ -197,6 +197,8 @@ def get_directions(latitude, longitude, near_lat, near_long):
     if response.status_code == 200:
         directions = json.loads(response.text)
     
+    print(f"directions = {directions}")
+
     coordinates = []
     for feature in directions['features']:
         geometry = feature['geometry']

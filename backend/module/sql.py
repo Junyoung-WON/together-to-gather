@@ -108,19 +108,23 @@ def upload_profile(id,authType,profileImage):
     db = db_connector()
     with db.cursor() as cursor:
         query = "update user set profileImage = %s where id = %s and authType = %s;"
-        #print(query)
+        print(query)
         cursor.execute(query,(profileImage,id,authType))
         db.commit()
         db.close()
 
 def regi_user(id,dogRegNo,nickname,authType,profileImage):
     db = db_connector()
-    with db.cursor() as cursor:
-        query = "insert into user(id,dogRegNo,nickname,authType,profileImage)values (%s, %s, %s,%s,%s)"
-        #print(query)
-        cursor.execute(query,(id,dogRegNo,nickname,authType,profileImage))
-        db.commit()
-        db.close()
+    try:
+        with db.cursor() as cursor:
+            query = "insert into user(id,dogRegNo,nickname,authType,profileImage)values (%s, %s, %s,%s,%s)"
+            print(query)
+            cursor.execute(query,(id,dogRegNo,nickname,authType,profileImage))
+            print('success?')
+    except:
+        pass
+    db.commit()
+    db.close()
 
 def get_nicknames():
     db = db_connector()
@@ -159,6 +163,18 @@ def get_nickname(id,authType):
         db.commit()
         db.close()
         result = cursor.fetchone()
+        return result
+
+def get_dogName(dogRegNo):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "select dogNm from dogInfo where dogRegNo=%s;"
+        print(query)
+        cursor.execute(query,(dogRegNo))
+        db.commit()
+        db.close()
+        result = cursor.fetchone()
+        print(result)
         return result
 
 def check_profile(id,authType):
@@ -219,5 +235,14 @@ def update_walkingTrail_vote(id, vote):
 
         query = "UPDATE walkingTrailsInfo SET vote_average = %s, vote_count = %s WHERE id = %s"
         cursor.execute(query, (vote_average, vote_count, id))
+        db.commit()
+        db.close()
+
+
+def update_profile(id, profileImage):
+    db = db_connector()
+    with db.cursor() as cursor:
+        query = "update user set profileImage=%s where id=%s;"
+        cursor.execute(query, (profileImage, id))
         db.commit()
         db.close()

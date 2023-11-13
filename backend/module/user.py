@@ -22,6 +22,7 @@ def issuance_jwt(user_id): # jwt 발급 함수
 @blue_user.route('/verify', methods=['POST'])
 @jwt_required()
 def jwt_test():
+    #print()
     current_user_id = get_jwt_identity()
     print(current_user_id)
     authType = request.headers.get('authType')

@@ -1,6 +1,6 @@
 db = {
-    'user':'jjaegii',
-    'passwd':'chlwogur99!',
+    'user':'together',
+    'passwd':'whdtjf1',
     'host':'211.57.200.6',
     'port':3306,
     'database':'together'

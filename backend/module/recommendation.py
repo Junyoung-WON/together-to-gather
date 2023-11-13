@@ -64,6 +64,5 @@ class recommendationSystem():
         similar_indexes = similar_indexes.reshape(-1)
         # 기준 산책로 인덱스는 제외
         similar_indexes = similar_indexes[similar_indexes != walkingTrail_index]
-
         # top_n의 2배에 해당하는 후보군에서 weighted_vote가 높은 순으로 top_n만큼 추출
-        return self.data.iloc[similar_indexes].sort_values('weighted_vote', ascending=False)[:top_n]   
+        return self.data.iloc[similar_indexes].sort_values('weighted_vote', ascending=False)[1:top_n+1]
