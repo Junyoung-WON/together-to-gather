@@ -6,7 +6,6 @@ import 'package:to_gather_together/http/tgt_register.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 import 'package:to_gather_together/models/user_profile.dart' as user;
 
-
 class ChangeProfilePage extends StatefulWidget {
   const ChangeProfilePage({Key? key, required this.regNo}) : super(key: key);
 
@@ -132,6 +131,8 @@ class _ChangeProfilePageState extends State<ChangeProfilePage> {
                       });
                       var response = await sendProfileImage(formData);
                       if (response['check'] == 'success') {
+                        // 사용자의 프로필 정보를 갱신
+                        user.getUserProfile();
                         // 이미지 업로드 성공
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text('프로필 사진 변경이 완료되었습니다.'),
@@ -145,7 +146,8 @@ class _ChangeProfilePageState extends State<ChangeProfilePage> {
                       } else if (response['check'] == 'fail') {
                         // 이미지 업로드 실패
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text('프로필 사진 변경이 거부되었습니다.\n다른 강아지 사진을 선택해주세요.'),
+                          content:
+                              Text('프로필 사진 변경이 거부되었습니다.\n다른 강아지 사진을 선택해주세요.'),
                           duration: Duration(seconds: 4),
                         ));
                       } else {

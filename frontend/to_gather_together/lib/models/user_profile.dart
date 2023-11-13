@@ -32,8 +32,8 @@ void getUserProfile() async {
   var response = await getProfile();
   if (response != null) {
     userProfile = UserProfile.fromJson(response);
-    print("사용자 정보 불러오기 성공!");
+    print("사용자 정보 갱신 성공!");
   } else {
-    print("사용자 정보를 불러오기 실패\n서버 에러입니다.");
+    print("사용자 정보 갱신 실패\n서버 에러입니다.");
   }
 }
