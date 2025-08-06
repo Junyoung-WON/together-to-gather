@@ -1,21 +1,19 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-
 import 'package:to_gather_together/http/tgt_register.dart';
 import 'package:to_gather_together/pages/main_page.dart';
 
-class RegProfilePage extends StatefulWidget {
-  const RegProfilePage({Key? key, required this.regNo}) : super(key: key);
-
-  final String regNo;
+class RegisterProfileImagePage extends StatefulWidget {
+  const RegisterProfileImagePage({Key? key}) : super(key: key);
 
   @override
-  State<RegProfilePage> createState() => _RegProfilePageState();
+  State<RegisterProfileImagePage> createState() => _RegisterProfileImagePageState();
 }
 
-class _RegProfilePageState extends State<RegProfilePage> {
+class _RegisterProfileImagePageState extends State<RegisterProfileImagePage> {
   final ImagePicker _picker = ImagePicker();
   XFile? selectImage;
 
@@ -70,13 +68,6 @@ class _RegProfilePageState extends State<RegProfilePage> {
                     ElevatedButton(
                       onPressed: () async {
                         await _getCameraImage();
-                        // selectImage = await _picker.pickImage(
-                        //   //이미지를 선택
-                        //   source: ImageSource.gallery, //위치는 갤러리
-                        //   // maxHeight: 75,
-                        //   // maxWidth: 75,
-                        //   // imageQuality: 30, // 이미지 크기 압축을 위해 퀄리티를 30으로 낮춤.
-                        // );
                       },
                       child: Text('사진 촬영하기'),
                     ),
@@ -106,10 +97,8 @@ class _RegProfilePageState extends State<RegProfilePage> {
                       dynamic sendData = selectImage!.path;
                       // 데이터를 서버로 보내기 위해 FormData 형식으로 변경
                       // 'file'은 서버에서 요구하는 key값
-                      print(widget.regNo);
                       var formData = FormData.fromMap({
                         'file': await MultipartFile.fromFile(sendData),
-                        'dogRegNo': widget.regNo
                       });
                       var response = await sendProfileImage(formData);
                       if (response['check'] == 'success') {
