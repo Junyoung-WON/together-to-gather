@@ -6,3 +6,5 @@ venv/
 geckodriver.log
 
 frontend/to_gather_together/*.iml
+
+.idea
