@@ -1,13 +1,10 @@
-// 로그인 페이지 위젯 화면
-// 카카오 로그인, 네이버 로그인
-
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_naver_login/flutter_naver_login.dart';
-import 'package:to_gather_together/pages/register/dog_info_page.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:to_gather_together/http/social_login.dart';
+import 'package:to_gather_together/http/tgt_login.dart';
 import 'package:to_gather_together/pages/main_page.dart';
-import '../http/social_login.dart';
-import '../http/tgt_login.dart';
+import 'package:to_gather_together/pages/register/dog_info_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -92,8 +89,8 @@ class _LoginPageState extends State<LoginPage> {
                                 Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: ((context) => GetDogInfoPage(
-                                            authType: 'kakao'))));
+                                        builder: ((context) => GetDogInfoPage())
+                                    ));
                               }
                             }
                           },
@@ -105,31 +102,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ],
                   ),
-                  // Row(
-                  //   children: [
-                  //     Expanded(
-                  //       child: ElevatedButton.icon(
-                  //         onPressed: () async {
-                  //           // 카카오 로그인 동작 : 카카오 로그인 완료 후 받은 accessToken을 서비스 서버로 전달
-                  //           signInWithKakao();
-                  //         },
-                  //         style: ElevatedButton.styleFrom(
-                  //             backgroundColor: Color(0xFFFEE500),
-                  //             shape: RoundedRectangleBorder(
-                  //               side: BorderSide.none,
-                  //               borderRadius: BorderRadius.circular(12)
-                  //             )
-                  //           ),
-                  //         icon: Icon(Icons.message),
-                  //         label: Text(
-                  //           "카카오 로그인",
-                  //           style: TextStyle(
-                  //             color: Color.fromRGBO(0, 0, 0, 0.85),
-                  //           ),),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
 
                   // 네이버 로그인 버튼
                   Row(
@@ -148,19 +120,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ],
                   ),
-                  // 구글 로그인 버튼
-                  // ElevatedButton.icon(
-                  //   onPressed: () {},
-                  //   style: ElevatedButton.styleFrom(
-                  //     backgroundColor: Colors.white,
-                  //     foregroundColor: Colors.black,
-                  //     shape: RoundedRectangleBorder(
-                  //         side: BorderSide(color: Colors.grey),
-                  //         borderRadius: BorderRadius.circular(5)),
-                  //   ),
-                  //   icon: Icon(Icons.g_translate),
-                  //   label: Text("Google로 시작하기"),
-                  // ),
                   Divider(
                     thickness: 1.5,
                   ),
