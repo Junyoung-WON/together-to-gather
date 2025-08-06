@@ -3,22 +3,19 @@ import 'package:to_gather_together/http/tgt_register.dart';
 import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
-class RegisterPage extends StatefulWidget {
-  const RegisterPage({
+class RegisterDogInfoPage extends StatefulWidget {
+  const RegisterDogInfoPage({
     Key? key,
-    required this.authType,
     required this.dogData,
   }) : super(key: key);
 
-  // authType이랑 동물등록번호 조회로 받은 데이터 Map을 받아야함!
-  final String authType;
   final dynamic dogData;
 
   @override
-  State<RegisterPage> createState() => _RegisterPageState();
+  State<RegisterDogInfoPage> createState() => _RegisterDogInfoPageState();
 }
 
-class _RegisterPageState extends State<RegisterPage> {
+class _RegisterDogInfoPageState extends State<RegisterDogInfoPage> {
   final _formKey = GlobalKey<FormState>();
 
   Map<String, bool> personalityList = {
@@ -42,7 +39,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     setState(() {
       regData = widget.dogData;
@@ -165,7 +161,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => RegProfilePage(regNo: this.regData['dogRegNo']),
+                                    builder: (context) => RegisterProfileImagePage(),
                                   ));
                             } else {
                               ScaffoldMessenger.of(context)
