@@ -5,9 +5,7 @@ import 'package:to_gather_together/pages/register/register_page.dart';
 import 'package:to_gather_together/widgets/custom_text_form_field.dart';
 
 class GetDogInfoPage extends StatefulWidget {
-  const GetDogInfoPage({Key? key, required this.authType}) : super(key: key);
-
-  final String authType;
+  const GetDogInfoPage({Key? key}) : super(key: key);
 
   @override
   State<GetDogInfoPage> createState() => _GetDogInfoPageState();
@@ -145,8 +143,7 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RegisterPage(
-                              dogData: response, authType: widget.authType),
+                          builder: (context) => RegisterPage(dogData: response),
                         ));
                   } else if (response['check'] == 'existed dog') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -156,7 +153,7 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                     Navigator.push(context,
                       MaterialPageRoute(
                         builder: (context)
-                          => RegProfilePage(regNo: _regNo),
+                          => RegisterProfileImagePage(),
                       )
                     );
                   } else if(response['check'] == 'fail') {
@@ -180,9 +177,6 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
               },
               child: Text('조회'),
             ),
-
-            // 하단 추가 설명 : 조회하는 이유 등
-            //
           ]),
         ),
       ),
