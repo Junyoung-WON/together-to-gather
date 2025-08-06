@@ -104,7 +104,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       widget.productDetail.isSold ?? false ? '판매완료' : '판매중',
                     ),
                     style: ElevatedButton.styleFrom(
-                      primary: widget.productDetail.isSold ?? false
+                      backgroundColor: widget.productDetail.isSold ?? false
                           ? Colors.grey
                           : Colors.green,
                     ),
