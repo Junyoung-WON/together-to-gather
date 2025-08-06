@@ -1,10 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:to_gather_together/pages/register/dog_info_page.dart';
-import 'package:to_gather_together/pages/login_page.dart';
 import 'package:to_gather_together/http/tgt_login.dart';
+import 'package:to_gather_together/pages/login_page.dart';
 import 'package:to_gather_together/pages/main_page.dart';
+import 'package:to_gather_together/pages/register/dog_info_page.dart';
 import 'package:to_gather_together/pages/register/reg_profile_page.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -47,13 +48,13 @@ class _SplashScreenState extends State<SplashScreen> {
           // 프로필 사진 등록(회원가입 절차 마지막 단계)이 미완료된 회원
           Navigator.push(
               context,
-              MaterialPageRoute(builder: ((context) => RegProfilePage())),
+              MaterialPageRoute(builder: ((context) => RegisterProfileImagePage())),
           );
         } else {
           // DB에는 아직 없는(회원가입 절차 미완) 신규 사용자, 회원가입 진행
           Navigator.push(
               context,
-              MaterialPageRoute(builder: ((context) => GetDogInfoPage(authType: authType!))),
+              MaterialPageRoute(builder: ((context) => GetDogInfoPage())),
           );
         }
       }

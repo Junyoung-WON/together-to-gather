@@ -143,7 +143,7 @@ class _GetDogInfoPageState extends State<GetDogInfoPage> {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RegisterPage(dogData: response),
+                          builder: (context) => RegisterDogInfoPage(dogData: response),
                         ));
                   } else if (response['check'] == 'existed dog') {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
