@@ -35,7 +35,7 @@ class _LoginPageState extends State<LoginPage> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
                   ),
                   Text(
-                    "몽글몽글을 이용하시려면 로그인이 필요합니다.\n아래에서 로그인 수단을 선택해주세요.",
+                    "투게더를 이용하시려면 로그인이 필요합니다.\n아래에서 로그인 수단을 선택해주세요.",
                     style: TextStyle(fontSize: 16),
                     textAlign: TextAlign.left,
                   ),
