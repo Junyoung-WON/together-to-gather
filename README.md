@@ -64,6 +64,7 @@
 **등록된 사용자인 경우**
 - 메인 화면 이동(서비스 이용)
 
+<br>
 
 ### 로그인
 
@@ -80,6 +81,7 @@
 
 <img width="480" alt="image" src="https://github.com/user-attachments/assets/790e4bce-9a33-4dc6-b794-f72ede087b73" />
 
+<br>
 
 ### 회원가입
 
